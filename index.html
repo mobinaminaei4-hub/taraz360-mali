@@ -1,0 +1,2224 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تراز ۳۶۰ — نسخه سازمانی هوشمند | حسابداری، بهای تمام‌شده و AI CFO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Vazirmatn', 'Tahoma', 'sans-serif'] },
+          colors: {
+            brand: { 50: '#eef2ff', 100: '#e0e7ff', 500: '#4f46e5', 600: '#4338ca', 700: '#3730a3' }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { font-family: 'Vazirmatn', Tahoma, sans-serif; box-sizing: border-box; }
+    body { margin: 0; background: #F1F5F9; color: #0F172A; transition: background-color .2s, color .2s; }
+    html.dark body { background: #0B1120; color: #E2E8F0; }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 99px; }
+    html.dark ::-webkit-scrollbar-thumb { background: #334155; }
+
+    .view-section { display: none; animation: fadeInUp .22s ease; }
+    .view-section.active { display: block; }
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .app-card {
+      background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px;
+      box-shadow: 0 2px 10px -2px rgba(15, 23, 42, 0.04);
+      transition: border-color .2s, background-color .2s;
+    }
+    html.dark .app-card { background: #111827; border-color: #1F2937; box-shadow: 0 4px 16px -4px rgba(0,0,0,.35); }
+
+    .nav-btn {
+      display: flex; align-items: center; gap: 10px; width: 100%;
+      padding: 8px 12px; border-radius: 11px; font-size: 0.82rem; font-weight: 500;
+      color: #94A3B8; transition: all .16s ease; text-align: right;
+    }
+    .nav-btn:hover { background: rgba(255,255,255,0.06); color: #F8FAFC; }
+    .nav-btn.active {
+      background: linear-gradient(135deg, #4F46E5 0%, #2563EB 100%);
+      color: #FFFFFF; font-weight: 700; box-shadow: 0 4px 14px rgba(79,70,229,.35);
+    }
+
+    .data-table th {
+      font-weight: 700; font-size: 0.75rem; padding: 10px 10px;
+      background: #F8FAFC; color: #475569; border-bottom: 1px solid #E2E8F0; white-space: nowrap;
+    }
+    html.dark .data-table th { background: #1E293B; color: #CBD5E1; border-bottom-color: #334155; }
+    .data-table td { padding: 9px 10px; font-size: 0.8rem; border-bottom: 1px solid #F1F5F9; vertical-align: middle; }
+    html.dark .data-table td { border-bottom-color: #1F2937; }
+    .data-table tbody tr:hover { background: #F8FAFC; }
+    html.dark .data-table tbody tr:hover { background: rgba(30,41,59,.45); }
+
+    .app-input {
+      width: 100%; border-radius: 10px; border: 1px solid #CBD5E1; background: #FFFFFF;
+      padding: 7px 11px; font-size: 0.82rem; color: #0F172A; outline: none; transition: border-color .15s, box-shadow .15s;
+    }
+    .app-input:focus { border-color: #4F46E5; box-shadow: 0 0 0 3px rgba(79,70,229,.12); }
+    html.dark .app-input { background: #1E293B; border-color: #334155; color: #F1F5F9; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15,23,42,.6); backdrop-filter: blur(3px);
+      display: none; align-items: center; justify-content: center; z-index: 70; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; animation: fadeInUp .16s ease; }
+
+    #toast-container { position: fixed; bottom: 20px; left: 20px; z-index: 90; display: flex; flex-direction: column; gap: 8px; }
+    .toast-item {
+      min-width: 260px; max-width: 390px; padding: 11px 15px; border-radius: 12px;
+      color: #fff; font-size: 0.82rem; font-weight: 600; box-shadow: 0 10px 25px rgba(0,0,0,.2);
+      animation: fadeInUp .18s ease;
+    }
+
+    .num-fa { font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; display: inline-block; }
+
+    @media print {
+      #sidebar, #topbar, #toast-container, .no-print, #mobile-overlay { display: none !important; }
+      #main-wrapper { margin: 0 !important; padding: 0 !important; width: 100% !important; }
+      body { background: #fff !important; color: #000 !important; font-size: 12px; }
+      #print-area { display: block !important; position: static !important; background: #fff !important; color: #000 !important; }
+      .view-section { display: none !important; }
+      body.printing-modal #print-modal { display: block !important; position: static !important; background: #fff !important; padding: 0 !important; }
+      body.printing-modal #print-modal-box { box-shadow: none !important; border: none !important; max-width: 100% !important; width: 100% !important; max-height: none !important; overflow: visible !important; }
+    }
+  </style>
+</head>
+<body class="overflow-x-hidden">
+  <!-- Mobile Overlay -->
+  <div id="mobile-overlay" class="fixed inset-0 bg-slate-900/60 z-40 hidden lg:hidden" onclick="toggleSidebar(false)"></div>
+
+  <div class="flex min-h-screen w-full">
+    <!-- SIDEBAR -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 right-0 z-50 h-screen w-72 bg-[#0F172A] text-slate-100 flex flex-col border-l border-slate-800 transform translate-x-full lg:translate-x-0 transition-transform duration-200 shrink-0">
+      <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-blue-600 to-emerald-500 flex items-center justify-center shadow-lg shadow-indigo-500/30">
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          </div>
+          <div>
+            <div class="font-extrabold text-sm tracking-tight text-white">تراز ۳۶۰ <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">PRO AI</span></div>
+            <div id="sidebar-company-name" class="text-[11px] text-slate-400 truncate max-w-[165px]">گروه صنعتی و بازرگانی پیشرو</div>
+          </div>
+        </div>
+        <button class="lg:hidden text-slate-400 hover:text-white p-1" onclick="toggleSidebar(false)">✕</button>
+      </div>
+
+      <div class="px-4 py-2 bg-slate-900/80 border-b border-slate-800 flex items-center justify-between text-xs">
+        <span class="text-slate-400">نقش فعال:</span>
+        <span id="sidebar-role-badge" class="px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 font-bold">مدیرعامل (CEO)</span>
+      </div>
+
+      <nav class="flex-1 overflow-y-auto p-3 space-y-1" id="sidebar-nav">
+        <div class="px-2.5 py-1 text-[10px] font-bold text-slate-500">فرماندهی و هوش مصنوعی</div>
+        <button class="nav-btn active" data-view="dashboard" data-roles="ceo,accountant,sales" onclick="switchView('dashboard')">
+          <span>📊</span><span>داشبورد مدیریتی</span>
+        </button>
+        <button class="nav-btn" data-view="ai-cfo" data-roles="ceo,accountant" onclick="switchView('ai-cfo')">
+          <span>🤖</span><span class="flex-1">اولویت پرداخت و AI CFO</span>
+          <span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">AI</span>
+        </button>
+
+        <div class="px-2.5 pt-2.5 pb-1 text-[10px] font-bold text-slate-500">حسابداری مالی و گزارشات</div>
+        <button class="nav-btn" data-view="coding" data-roles="ceo,accountant" onclick="switchView('coding')">
+          <span>🗂️</span><span>کدینگ ۴ سطحی حساب‌ها</span>
+        </button>
+        <button class="nav-btn" data-view="journal" data-roles="ceo,accountant" onclick="switchView('journal')">
+          <span>📝</span><span>دفتر روزنامه و ثبت سند</span>
+        </button>
+        <button class="nav-btn" data-view="ledger" data-roles="ceo,accountant" onclick="switchView('ledger')">
+          <span>⚖️</span><span>دفتر کل و تراز آزمایشی</span>
+        </button>
+        <button class="nav-btn" data-view="statements" data-roles="ceo,accountant" onclick="switchView('statements')">
+          <span>📑</span><span>صورت‌های مالی و نسبت‌ها</span>
+        </button>
+
+        <div class="px-2.5 pt-2.5 pb-1 text-[10px] font-bold text-slate-500">عملیات، تولید و فروش</div>
+        <button class="nav-btn" data-view="costing" data-roles="ceo,accountant" onclick="switchView('costing')">
+          <span>🏭</span><span>بهای تمام‌شده و BOM</span>
+        </button>
+        <button class="nav-btn" data-view="inventory" data-roles="ceo,accountant,sales" onclick="switchView('inventory')">
+          <span>📦</span><span>انبارداری و کاردکس</span>
+        </button>
+        <button class="nav-btn" data-view="sales" data-roles="ceo,accountant,sales" onclick="switchView('sales')">
+          <span>🧾</span><span>فروش، فاکتور و پورسانت</span>
+        </button>
+        <button class="nav-btn" data-view="checks" data-roles="ceo,accountant,sales" onclick="switchView('checks')">
+          <span>💳</span><span>کارتابل چک و سنی مطالبات</span>
+        </button>
+
+        <div class="px-2.5 pt-2.5 pb-1 text-[10px] font-bold text-slate-500">تحلیل و حاکمیت سازمانی</div>
+        <button class="nav-btn" data-view="whatif" data-roles="ceo,accountant" onclick="switchView('whatif')">
+          <span>🎛️</span><span>شبیه‌ساز What-If و سر به سر</span>
+        </button>
+        <button class="nav-btn" data-view="closing" data-roles="ceo,accountant" onclick="switchView('closing')">
+          <span>🔐</span><span>بستن حساب‌ها، Audit و تنظیمات</span>
+        </button>
+      </nav>
+
+      <div class="p-3 border-t border-slate-800 text-[11px] text-slate-400 flex items-center justify-between">
+        <span>سال مالی ۱۴۰۵ (فروردین-آذر)</span>
+        <span id="engine-balance-pill" class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">تراز ✓</span>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div id="main-wrapper" class="flex-1 flex flex-col min-w-0">
+      <!-- TOPBAR -->
+      <header id="topbar" class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 no-print">
+        <div class="flex items-center gap-2.5">
+          <button class="lg:hidden p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200" onclick="toggleSidebar(true)">☰</button>
+          <div>
+            <h1 id="page-title" class="text-sm sm:text-base font-extrabold text-slate-800 dark:text-white">داشبورد مدیریتی</h1>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">موتور حسابداری دوبل یکپارچه • به‌روزرسانی زنده</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <!-- Role Switcher -->
+          <select id="role-select" onchange="changeRole(this.value)" class="app-input !w-auto !py-1.5 !text-xs font-semibold">
+            <option value="ceo">👑 مدیرعامل (دسترسی کامل)</option>
+            <option value="accountant">🧮 حسابدار ارشد</option>
+            <option value="sales">🤝 کارشناس فروش</option>
+          </select>
+
+          <!-- Currency Switcher -->
+          <button id="currency-btn" onclick="toggleCurrency()" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 hover:opacity-90">
+            واحد: تومان
+          </button>
+
+          <!-- Smart Alerts Bell -->
+          <button onclick="openAlertsModal()" class="relative p-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700" title="هشدارهای هوشمند">
+            <span>🔔</span>
+            <span id="alert-count-badge" class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+          </button>
+
+          <!-- Theme Toggle -->
+          <button id="theme-btn" onclick="toggleTheme()" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700" title="تغییر تم">
+            🌙
+          </button>
+        </div>
+      </header>
+
+      <!-- VIEWS CONTAINER -->
+      <main class="p-4 sm:p-5 space-y-5 flex-1">
+
+        <!-- ==================== 1. DASHBOARD ==================== -->
+        <section id="view-dashboard" class="view-section active space-y-5">
+          <!-- KPI Row -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6 gap-3.5" id="dash-kpis"></div>
+
+          <!-- Charts Row -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div class="app-card p-4 lg:col-span-2">
+              <div class="flex items-center justify-between mb-3">
+                <div>
+                  <h3 class="font-bold text-sm">روند ماهانه درآمد، هزینه و سود (فروردین تا آذر ۱۴۰۵)</h3>
+                  <p class="text-xs text-slate-500">محاسبه‌شده مستقیم از دفتر روزنامه مرکزی</p>
+                </div>
+                <span class="text-xs px-2 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 font-semibold">۹ ماهه ۱۴۰۵</span>
+              </div>
+              <div class="h-64"><canvas id="chart-monthly"></canvas></div>
+            </div>
+            <div class="app-card p-4">
+              <h3 class="font-bold text-sm mb-1">ترکیب هزینه‌های عملیاتی و بهای تمام‌شده</h3>
+              <p class="text-xs text-slate-500 mb-3">تفکیک بر اساس سرفصل‌های معین</p>
+              <div class="h-64 flex items-center justify-center"><canvas id="chart-expenses"></canvas></div>
+            </div>
+          </div>
+
+          <!-- Liquidity & Smart Alerts -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="app-card p-4">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="font-bold text-sm">خلاصه وضعیت نقدینگی و تعهدات پیش‌رو</h3>
+                <button onclick="switchView('ai-cfo')" class="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline">ورود به صف هوشمند پرداخت ←</button>
+              </div>
+              <div id="dash-liquidity-box" class="space-y-2.5 text-xs"></div>
+            </div>
+            <div class="app-card p-4">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="font-bold text-sm">🔔 هشدارهای هوشمند مدیریتی (Smart Alerts)</h3>
+                <span class="text-[11px] text-slate-400">پایش خودکار لحظه‌ای</span>
+              </div>
+              <div id="dash-alerts-list" class="space-y-2 max-h-56 overflow-y-auto"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 2. AI CFO & PAYMENT PRIORITY ==================== -->
+        <section id="view-ai-cfo" class="view-section space-y-5">
+          <!-- Header Banner -->
+          <div class="rounded-2xl p-5 bg-gradient-to-l from-indigo-700 via-blue-700 to-slate-900 text-white shadow-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div>
+              <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 text-amber-300 text-xs font-bold mb-2">✨ موتور ترکیبی امتیازدهی + هوش مصنوعی Gemini</div>
+              <h2 class="text-lg font-extrabold">دستیار هوشمند اولویت‌بندی پرداخت‌ها و مدیر مالی (AI CFO)</h2>
+              <p class="text-xs text-indigo-100 mt-1">رتبه‌بندی خودکار تعهدات بر اساس ریسک قانونی، حساسیت خط تولید، هزینه فرصت (تخفیف/جریمه) و سقف نقدینگی ایمن</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0 flex-wrap">
+              <button onclick="openAddObligationModal()" class="px-3.5 py-2 rounded-xl bg-white text-indigo-700 text-xs font-extrabold hover:bg-indigo-50">+ افزودن تعهد جدید</button>
+              <button onclick="printPaymentPlan()" class="px-3.5 py-2 rounded-xl bg-white/15 text-white text-xs font-bold hover:bg-white/25">🖨️ چاپ برنامه پرداخت</button>
+            </div>
+          </div>
+
+          <!-- Budget Optimizer Controls -->
+          <div class="app-card p-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
+              <div>
+                <label class="block text-xs font-bold mb-1">بودجه قابل پرداخت امروز (<span class="unit-label">تومان</span>)</label>
+                <div class="flex gap-1.5">
+                  <input id="ai-budget-input" type="number" class="app-input" oninput="renderAiCfo()" />
+                  <button onclick="syncBudgetFromBank()" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 text-xs font-bold shrink-0" title="خواندن از مانده بانک و صندوق">از بانک</button>
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">کف ایمن نقدینگی شرکت (<span class="unit-label">تومان</span>)</label>
+                <input id="ai-floor-input" type="number" class="app-input" oninput="renderAiCfo()" />
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 text-xs space-y-1">
+                <div class="flex justify-between"><span>مانده کل نقد و بانک:</span><strong id="ai-bank-balance" class="num-fa text-emerald-600 dark:text-emerald-400"></strong></div>
+                <div class="flex justify-between"><span>قابل تخصیص (با حفظ کف ایمن):</span><strong id="ai-allocatable" class="num-fa text-indigo-600 dark:text-indigo-400"></strong></div>
+              </div>
+              <div>
+                <button onclick="executeRecommendedPayments()" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-md shadow-emerald-600/20">
+                  ⚡ اجرای پرداخت‌های منتخب و صدور سند
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Smart Priority Queue Table -->
+          <div class="app-card overflow-hidden">
+            <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-bold text-sm">صف هوشمند اولویت پرداخت‌ها (رتبه‌بندی ۰ تا ۱۰۰)</h3>
+                <p class="text-xs text-slate-500">وزن‌ها: ریسک قانونی ۳۵٪ | حساسیت عملیاتی ۳۰٪ | هزینه فرصت ۲۰٪ | تطبیق نقدینگی ۱۵٪</p>
+              </div>
+              <div id="ai-summary-pills" class="flex gap-2 text-xs"></div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full data-table text-right">
+                <thead>
+                  <tr>
+                    <th>رتبه و امتیاز</th>
+                    <th>شرح تعهد / ذینفع</th>
+                    <th>سررسید</th>
+                    <th>مبلغ</th>
+                    <th>تفکیک ۴ معیار</th>
+                    <th>وضعیت و توصیه هوشمند</th>
+                    <th>عملیات</th>
+                  </tr>
+                </thead>
+                <tbody id="ai-obligations-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- AI CFO Interactive Chat -->
+          <div class="app-card p-4">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h3 class="font-bold text-sm">💬 گفتگو با مدیر مالی هوشمند (AI CFO)</h3>
+                <p class="text-xs text-slate-500">متصل به اعداد زنده داشبورد شما (Gemini API + موتور تحلیلی آفلاین)</p>
+              </div>
+              <button onclick="clearAiChat()" class="text-xs text-slate-400 hover:text-rose-500">پاک کردن گفتگو</button>
+            </div>
+            <div class="flex flex-wrap gap-1.5 mb-3">
+              <button onclick="askQuickCfo('اگر چک ۵۰۰ میلیونی مشتری فردا وصول نشه، کدوم پرداخت‌ها رو عقب بندازم که خط تولید نخوابه؟')" class="px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 text-[11px] font-semibold hover:bg-indigo-100">اگر چک ۵۰۰ میلیونی وصول نشه چی رو عقب بندازم؟</button>
+              <button onclick="askQuickCfo('تحلیل ریسک نقدینگی این ماه و پیشنهاد بهبود جریان نقد چیه؟')" class="px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 text-[11px] font-semibold hover:bg-emerald-100">تحلیل ریسک نقدینگی این ماه</button>
+              <button onclick="askQuickCfo('کدوم فاکتورها تخفیف نقدی دارن و آیا پرداختشون به‌صرفه‌ست؟')" class="px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 text-[11px] font-semibold hover:bg-amber-100">بررسی فرصت‌های تخفیف نقدی</button>
+            </div>
+            <div id="ai-chat-box" class="h-60 overflow-y-auto p-3 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 space-y-2.5 mb-3 text-xs"></div>
+            <form onsubmit="handleAiChatSubmit(event)" class="flex gap-2">
+              <input id="ai-chat-input" type="text" class="app-input" placeholder="سوال مالی یا سناریوی خود را بپرسید..." required />
+              <button id="ai-chat-send-btn" type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shrink-0">ارسال</button>
+            </form>
+          </div>
+        </section>
+
+        <!-- ==================== 3. CHART OF ACCOUNTS ==================== -->
+        <section id="view-coding" class="view-section space-y-4">
+          <div class="app-card p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex-1 min-w-[220px]">
+              <input id="coding-search" type="text" class="app-input" placeholder="جستجو بر اساس کد یا نام حساب..." oninput="renderCoding()" />
+            </div>
+            <button onclick="openAddAccountModal()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">+ تعریف حساب جدید</button>
+          </div>
+          <div class="app-card overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full data-table text-right">
+                <thead>
+                  <tr>
+                    <th>کد حساب</th>
+                    <th>گروه (سطح ۱)</th>
+                    <th>کل (سطح ۲)</th>
+                    <th>معین / تفصیلی (سطح ۳ و ۴)</th>
+                    <th>ماهیت</th>
+                    <th>مانده زنده</th>
+                  </tr>
+                </thead>
+                <tbody id="coding-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 4. JOURNAL & VOUCHERS ==================== -->
+        <section id="view-journal" class="view-section space-y-4">
+          <div class="app-card p-4">
+            <h3 class="font-bold text-sm mb-3">📝 ثبت سند حسابداری دوبل جدید</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
+              <div>
+                <label class="block text-xs font-semibold mb-1">تاریخ سند</label>
+                <input id="v-date" type="text" class="app-input" value="1405/09/25" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold mb-1">شرح کلی سند</label>
+                <input id="v-desc" type="text" class="app-input" placeholder="مثلاً: پرداخت هزینه اجاره دفتر مرکزی آذر ماه" />
+              </div>
+            </div>
+            <div class="overflow-x-auto mb-3">
+              <table class="w-full data-table text-right">
+                <thead>
+                  <tr>
+                    <th class="w-2/5">سرفصل حساب</th>
+                    <th>شرح آرتیکل</th>
+                    <th>بدهکار</th>
+                    <th>بستانکار</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="voucher-lines-tbody"></tbody>
+              </table>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-200 dark:border-slate-800">
+              <button onclick="addVoucherLine()" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold">+ افزودن ردیف</button>
+              <div class="flex items-center gap-4 text-xs">
+                <span>جمع بدهکار: <strong id="v-sum-dr" class="num-fa">۰</strong></span>
+                <span>جمع بستانکار: <strong id="v-sum-cr" class="num-fa">۰</strong></span>
+                <span id="v-balance-status" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold">تراز</span>
+              </div>
+              <button onclick="saveManualVoucher()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">ثبت نهایی سند</button>
+            </div>
+          </div>
+
+          <div class="app-card overflow-hidden">
+            <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-bold text-sm">فهرست اسناد دفتر روزنامه</h3>
+              <div class="flex gap-2">
+                <input id="journal-search" type="text" class="app-input !w-52" placeholder="جستجو در اسناد..." oninput="renderJournal()" />
+                <button onclick="exportJournalCsv()" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold">خروجی CSV</button>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full data-table text-right">
+                <thead>
+                  <tr>
+                    <th>شماره</th>
+                    <th>تاریخ</th>
+                    <th>شرح سند</th>
+                    <th>تعداد آرتیکل</th>
+                    <th>جمع مبلغ</th>
+                    <th>چاپ</th>
+                  </tr>
+                </thead>
+                <tbody id="journal-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 5. GENERAL LEDGER & TRIAL BALANCE ==================== -->
+        <section id="view-ledger" class="view-section space-y-5">
+          <div class="app-card p-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+              <h3 class="font-bold text-sm">دفتر کل (گردش تفصیلی حساب)</h3>
+              <select id="ledger-account-select" class="app-input !w-72" onchange="renderLedger()"></select>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full data-table text-right">
+                <thead>
+                  <tr><th>شماره سند</th><th>تاریخ</th><th>شرح</th><th>بدهکار</th><th>بستانکار</th><th>مانده پس از عملیات</th></tr>
+                </thead>
+                <tbody id="ledger-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="app-card overflow-hidden">
+            <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-bold text-sm">تراز آزمایشی ۶ ستونی</h3>
+                <p class="text-xs text-slate-500">کنترل خودکار توازن بدهکار و بستانکار کل سیستم</p>
+              </div>
+              <button onclick="exportTrialBalanceCsv()" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold">خروجی اکسل (CSV)</button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full data-table text-right">
+                <thead>
+                  <tr>
+                    <th>کد</th><th>عنوان حساب</th><th>گردش بدهکار</th><th>گردش بستانکار</th><th>مانده بدهکار</th><th>مانده بستانکار</th>
+                  </tr>
+                </thead>
+                <tbody id="tb-tbody"></tbody>
+                <tfoot id="tb-tfoot" class="bg-slate-100 dark:bg-slate-800 font-extrabold text-xs"></tfoot>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 6. FINANCIAL STATEMENTS & RATIOS ==================== -->
+        <section id="view-statements" class="view-section space-y-5">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <!-- Income Statement -->
+            <div class="app-card p-4">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="font-bold text-sm">صورت سود و زیان (دوره ۹ ماهه ۱۴۰۵)</h3>
+                <span class="text-xs text-indigo-600 font-bold">زنده</span>
+              </div>
+              <div id="stmt-income" class="space-y-2 text-xs"></div>
+            </div>
+
+            <!-- Balance Sheet -->
+            <div class="app-card p-4">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="font-bold text-sm">ترازنامه (صورت وضعیت مالی)</h3>
+                <div class="flex items-center gap-2">
+                  <span id="bs-balance-badge" class="px-2 py-0.5 rounded-full text-[11px] font-bold"></span>
+                  <button onclick="printBalanceSheet()" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold">🖨️ چاپ رسمی</button>
+                </div>
+              </div>
+              <div id="stmt-balance" class="space-y-2 text-xs"></div>
+            </div>
+          </div>
+
+          <!-- Cash Flow -->
+          <div class="app-card p-4">
+            <h3 class="font-bold text-sm mb-3">خلاصه صورت جریان وجوه نقد</h3>
+            <div id="stmt-cashflow" class="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs"></div>
+          </div>
+
+          <!-- Smart Financial Ratios -->
+          <div class="app-card p-4">
+            <h3 class="font-bold text-sm mb-1">تحلیل هوشمند نسبت‌های مالی</h3>
+            <p class="text-xs text-slate-500 mb-3">تفسیر خودکار وضعیت سلامت مالی شرکت به همراه توصیه مدیریتی</p>
+            <div id="ratios-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
+          </div>
+        </section>
+
+        <!-- ==================== 7. COSTING & BOM ==================== -->
+        <section id="view-costing" class="view-section space-y-4">
+          <div class="app-card p-4 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-bold text-sm">حسابداری صنعتی، بهای تمام‌شده و فرمول تولید (BOM)</h3>
+              <p class="text-xs text-slate-500">محاسبه دقیق بهای تمام‌شده با لحاظ ضایعات، دستمزد مستقیم، سربار و بسته‌بندی</p>
+            </div>
+            <button onclick="openAddBomModal()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">+ افزودن محصول / فرمول تولید</button>
+          </div>
+          <div id="bom-cards" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+        </section>
+
+        <!-- ==================== 8. INVENTORY & CARDEX ==================== -->
+        <section id="view-inventory" class="view-section space-y-4">
+          <div class="app-card p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="text-xs font-bold">روش قیمت‌گذاری انبار:</span>
+              <select id="inv-method" class="app-input !w-44" onchange="state.invMethod=this.value; saveState(); renderInventory();">
+                <option value="avg">میانگین موزون</option>
+                <option value="fifo">FIFO (اولین صادره از اولین وارده)</option>
+              </select>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="openInvMoveModal('in')" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">+ رسید ورود کالا</button>
+              <button onclick="openInvMoveModal('out')" class="px-3.5 py-2 rounded-xl bg-amber-600 text-white text-xs font-bold">- حواله خروج کالا</button>
+            </div>
+          </div>
+
+          <div class="app-card overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full data-table text-right">
+                <thead>
+                  <tr><th>کد کالا</th><th>نام کالا / ماده اولیه</th><th>واحد</th><th>موجودی تعدادی</th><th>بهای واحد</th><th>ارزش ریالی موجودی</th></tr>
+                </thead>
+                <tbody id="inv-items-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="app-card overflow-hidden">
+            <div class="p-4 border-b border-slate-200 dark:border-slate-800"><h3 class="font-bold text-sm">کاردکس گردش انبار (تعدادی و ریالی)</h3></div>
+            <div class="overflow-x-auto">
+              <table class="w-full data-table text-right">
+                <thead><tr><th>تاریخ</th><th>نوع سند</th><th>کالا</th><th>تعداد</th><th>فی</th><th>جمع کل</th><th>شماره سند حسابداری</th></tr></thead>
+                <tbody id="inv-cardex-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 9. SALES, INVOICES & COMMISSIONS ==================== -->
+        <section id="view-sales" class="view-section space-y-4">
+          <div class="app-card p-4">
+            <h3 class="font-bold text-sm mb-3">🧾 صدور فاکتور فروش جدید (با ثبت خودکار سند فروش و بهای تمام‌شده)</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+              <div>
+                <label class="block text-xs font-semibold mb-1">نام مشتری</label>
+                <input id="sale-customer" type="text" class="app-input" placeholder="مثلاً: شرکت پارس الکترونیک" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">محصول</label>
+                <select id="sale-product" class="app-input"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">تعداد</label>
+                <input id="sale-qty" type="number" min="1" value="5" class="app-input" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">فروشنده</label>
+                <select id="sale-rep" class="app-input">
+                  <option value="سارا محمدی">سارا محمدی (۳٪)</option>
+                  <option value="رضا کریمی">رضا کریمی (۲.۵٪)</option>
+                  <option value="امیر حسینی">امیر حسینی (۳٪)</option>
+                </select>
+              </div>
+              <div>
+                <button onclick="createSalesInvoice()" class="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">ثبت فاکتور و صدور سند</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div class="app-card overflow-hidden lg:col-span-2">
+              <div class="p-4 border-b border-slate-200 dark:border-slate-800"><h3 class="font-bold text-sm">فهرست فاکتورهای فروش</h3></div>
+              <div class="overflow-x-auto">
+                <table class="w-full data-table text-right">
+                  <thead><tr><th>شماره</th><th>تاریخ</th><th>مشتری</th><th>محصول</th><th>مبلغ کل</th><th>فروشنده</th><th>چاپ</th></tr></thead>
+                  <tbody id="sales-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="app-card overflow-hidden">
+              <div class="p-4 border-b border-slate-200 dark:border-slate-800"><h3 class="font-bold text-sm">پورسانت فروشندگان</h3></div>
+              <div class="overflow-x-auto">
+                <table class="w-full data-table text-right">
+                  <thead><tr><th>فروشنده</th><th>فروش کل</th><th>پورسانت</th></tr></thead>
+                  <tbody id="commissions-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 10. CHECKS & AR AGING ==================== -->
+        <section id="view-checks" class="view-section space-y-5">
+          <div class="app-card overflow-hidden">
+            <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+              <h3 class="font-bold text-sm">💳 کارتابل چک‌های دریافتی و پرداختی (صیادی)</h3>
+              <span class="text-xs text-slate-500">وصول یا پاس کردن هر چک سند حسابداری آن را خودکار ثبت می‌کند</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full data-table text-right">
+                <thead><tr><th>نوع</th><th>شماره صیادی</th><th>طرف حساب</th><th>سررسید</th><th>مبلغ</th><th>وضعیت</th><th>عملیات</th></tr></thead>
+                <tbody id="checks-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="app-card overflow-hidden">
+              <div class="p-4 border-b border-slate-200 dark:border-slate-800"><h3 class="font-bold text-sm">گزارش سنی مطالبات مشتریان (AR Aging)</h3></div>
+              <div class="overflow-x-auto">
+                <table class="w-full data-table text-right">
+                  <thead><tr><th>بازه تأخیر</th><th>تعداد مشتری</th><th>مبلغ مطالبات</th><th>سهم</th></tr></thead>
+                  <tbody id="aging-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="app-card p-4">
+              <h3 class="font-bold text-sm mb-3">نمودار سنی مطالبات</h3>
+              <div class="h-56"><canvas id="chart-aging"></canvas></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 11. WHAT-IF SIMULATOR ==================== -->
+        <section id="view-whatif" class="view-section space-y-4">
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div class="app-card p-4 space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="font-bold text-sm">🎛️ تنظیم متغیرهای سناریو</h3>
+                <button onclick="resetWhatIf()" class="text-xs text-indigo-600 font-bold">بازنشانی</button>
+              </div>
+              <div>
+                <div class="flex justify-between text-xs mb-1"><span>تغییر قیمت مواد اولیه</span><strong id="wi-mat-val" class="num-fa">0%</strong></div>
+                <input id="wi-mat" type="range" min="-30" max="50" value="0" class="w-full accent-indigo-600" oninput="renderWhatIf()" />
+              </div>
+              <div>
+                <div class="flex justify-between text-xs mb-1"><span>تغییر قیمت فروش محصولات</span><strong id="wi-price-val" class="num-fa">0%</strong></div>
+                <input id="wi-price" type="range" min="-25" max="40" value="0" class="w-full accent-emerald-600" oninput="renderWhatIf()" />
+              </div>
+              <div>
+                <div class="flex justify-between text-xs mb-1"><span>تغییر حجم فروش</span><strong id="wi-vol-val" class="num-fa">0%</strong></div>
+                <input id="wi-vol" type="range" min="-40" max="60" value="0" class="w-full accent-blue-600" oninput="renderWhatIf()" />
+              </div>
+              <div>
+                <div class="flex justify-between text-xs mb-1"><span>تغییر هزینه‌های ثابت</span><strong id="wi-fix-val" class="num-fa">0%</strong></div>
+                <input id="wi-fix" type="range" min="-20" max="40" value="0" class="w-full accent-amber-600" oninput="renderWhatIf()" />
+              </div>
+            </div>
+
+            <div class="app-card p-4 lg:col-span-2 space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="whatif-kpis"></div>
+              <div class="h-60"><canvas id="chart-whatif"></canvas></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 12. YEAR-END CLOSING, AUDIT & SETTINGS ==================== -->
+        <section id="view-closing" class="view-section space-y-5">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <!-- Year-End Closing -->
+            <div class="app-card p-4 space-y-3">
+              <h3 class="font-bold text-sm">🔐 بستن حساب‌های پایان سال مالی ۱۴۰۵</h3>
+              <p class="text-xs text-slate-500">با اجرای این عملیات، تمام حساب‌های موقت (درآمدها، بهای تمام‌شده و هزینه‌ها) بسته شده، سود خالص به «سود انباشته» منتقل می‌شود و پیش‌نمایش سند افتتاحیه ۱۴۰۶ تولید می‌گردد.</p>
+              <div id="closing-preview" class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-xs space-y-1.5"></div>
+              <button onclick="executeYearEndClosing()" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold">اجرای بستن حساب‌ها و صدور سند اختتامیه</button>
+            </div>
+
+            <!-- Settings & Backup -->
+            <div class="app-card p-4 space-y-3">
+              <h3 class="font-bold text-sm">⚙️ تنظیمات شرکت، بکاپ و ورود/خروج داده</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-xs font-semibold mb-1">نام شرکت (در چاپ رسمی)</label>
+                  <input id="set-company-name" type="text" class="app-input" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold mb-1">شناسه ملی / اقتصادی</label>
+                  <input id="set-company-id" type="text" class="app-input" />
+                </div>
+              </div>
+              <button onclick="saveCompanySettings()" class="px-4 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-bold">ذخیره مشخصات شرکت</button>
+
+              <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-wrap gap-2">
+                <button onclick="downloadBackupJson()" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold">⬇️ دانلود بکاپ JSON</button>
+                <label class="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold cursor-pointer">
+                  ⬆️ بازیابی JSON
+                  <input type="file" accept=".json" class="hidden" onchange="restoreBackupJson(event)" />
+                </label>
+                <label class="px-3 py-1.5 rounded-lg bg-amber-600 text-white text-xs font-bold cursor-pointer">
+                  📥 ایمپورت CSV سند
+                  <input type="file" accept=".csv" class="hidden" onchange="importVouchersCsv(event)" />
+                </label>
+                <button onclick="resetDemoData()" class="px-3 py-1.5 rounded-lg bg-rose-100 text-rose-700 text-xs font-bold">🔄 بازنشانی داده‌های نمونه</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Audit Log -->
+          <div class="app-card overflow-hidden">
+            <div class="p-4 border-b border-slate-200 dark:border-slate-800"><h3 class="font-bold text-sm">📜 تاریخچه تغییرات و عملیات کاربران (Audit Log)</h3></div>
+            <div class="overflow-x-auto max-h-72 overflow-y-auto">
+              <table class="w-full data-table text-right">
+                <thead><tr><th>زمان</th><th>نقش کاربر</th><th>بخش</th><th>شرح عملیات</th></tr></thead>
+                <tbody id="audit-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+  <!-- Generic Print Modal -->
+  <div id="print-modal" class="modal-backdrop">
+    <div id="print-modal-box" class="bg-white dark:bg-slate-900 rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl border border-slate-200 dark:border-slate-700">
+      <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-200 dark:border-slate-700 no-print">
+        <h3 class="font-bold text-sm">پیش‌نمایش چاپ رسمی</h3>
+        <div class="flex gap-2">
+          <button onclick="triggerOfficialPrint()" class="px-3.5 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-bold">🖨️ چاپ / ذخیره PDF</button>
+          <button onclick="closeModal('print-modal')" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold">بستن</button>
+        </div>
+      </div>
+      <div id="print-content" class="text-slate-900 dark:text-slate-100"></div>
+    </div>
+  </div>
+
+  <!-- Deferral Message Modal -->
+  <div id="defer-modal" class="modal-backdrop">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full p-5 shadow-2xl border border-slate-200 dark:border-slate-700 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-sm">✉️ متن پیشنهادی درخواست تمدید سررسید</h3>
+        <button onclick="closeModal('defer-modal')" class="text-slate-400 hover:text-slate-600">✕</button>
+      </div>
+      <textarea id="defer-text" rows="7" class="app-input text-xs leading-6"></textarea>
+      <div class="flex justify-end gap-2">
+        <button onclick="copyDeferText()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">📋 کپی متن</button>
+        <button onclick="closeModal('defer-modal')" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">بستن</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Obligation Modal -->
+  <div id="ob-modal" class="modal-backdrop">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 dark:border-slate-700 space-y-3">
+      <h3 class="font-bold text-sm">افزودن تعهد پرداختنی جدید</h3>
+      <input id="ob-title" type="text" class="app-input" placeholder="شرح تعهد (مثلاً: چک صیادی تامین‌کننده فولاد)" />
+      <input id="ob-vendor" type="text" class="app-input" placeholder="نام ذینفع / تأمین‌کننده" />
+      <div class="grid grid-cols-2 gap-2">
+        <input id="ob-amount" type="number" class="app-input" placeholder="مبلغ (تومان)" />
+        <input id="ob-days" type="number" class="app-input" placeholder="روز تا سررسید" value="3" />
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <select id="ob-cat" class="app-input">
+          <option value="legal">چک صیادی / بیمه / مالیات</option>
+          <option value="payroll">حقوق و دستمزد</option>
+          <option value="production">تأمین‌کننده حیاتی تولید</option>
+          <option value="discount">فاکتور با تخفیف نقدی</option>
+          <option value="general">هزینه جاری / قابل تعویق</option>
+        </select>
+        <input id="ob-discount" type="number" class="app-input" placeholder="درصد تخفیف/جریمه" value="0" />
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="saveNewObligation()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">ثبت تعهد</button>
+        <button onclick="closeModal('ob-modal')" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">انصراف</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Account Modal -->
+  <div id="acc-modal" class="modal-backdrop">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 dark:border-slate-700 space-y-3">
+      <h3 class="font-bold text-sm">تعریف حساب جدید در کدینگ</h3>
+      <input id="acc-code" type="text" class="app-input" placeholder="کد حساب (مثلاً 6105)" />
+      <input id="acc-name" type="text" class="app-input" placeholder="عنوان حساب معین/تفصیلی" />
+      <select id="acc-type" class="app-input">
+        <option value="asset">دارایی (بدهکار)</option>
+        <option value="liability">بدهی (بستانکار)</option>
+        <option value="equity">حقوق صاحبان سهام (بستانکار)</option>
+        <option value="revenue">درآمد (بستانکار)</option>
+        <option value="cogs">بهای تمام‌شده (بدهکار)</option>
+        <option value="expense">هزینه عملیاتی (بدهکار)</option>
+      </select>
+      <div class="flex justify-end gap-2">
+        <button onclick="saveNewAccount()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">ذخیره حساب</button>
+        <button onclick="closeModal('acc-modal')" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">بستن</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add BOM Modal -->
+  <div id="bom-modal" class="modal-backdrop">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 dark:border-slate-700 space-y-2.5">
+      <h3 class="font-bold text-sm">افزودن محصول و فرمول تولید (BOM)</h3>
+      <input id="bom-name" type="text" class="app-input" placeholder="نام محصول" />
+      <div class="grid grid-cols-2 gap-2">
+        <input id="bom-mat" type="number" class="app-input" placeholder="مواد اولیه (تومان)" />
+        <input id="bom-labor" type="number" class="app-input" placeholder="دستمزد مستقیم" />
+        <input id="bom-overhead" type="number" class="app-input" placeholder="سربار تولید" />
+        <input id="bom-pack" type="number" class="app-input" placeholder="بسته‌بندی" />
+        <input id="bom-waste" type="number" class="app-input" placeholder="درصد ضایعات (%)" value="3" />
+        <input id="bom-price" type="number" class="app-input" placeholder="قیمت فروش" />
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="saveNewBom()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">ثبت محصول</button>
+        <button onclick="closeModal('bom-modal')" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">بستن</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Inventory Movement Modal -->
+  <div id="inv-modal" class="modal-backdrop">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 dark:border-slate-700 space-y-3">
+      <h3 id="inv-modal-title" class="font-bold text-sm">ثبت گردش انبار</h3>
+      <input type="hidden" id="inv-move-type" value="in" />
+      <select id="inv-move-item" class="app-input"></select>
+      <div class="grid grid-cols-2 gap-2">
+        <input id="inv-move-qty" type="number" min="1" value="10" class="app-input" placeholder="تعداد" />
+        <input id="inv-move-cost" type="number" class="app-input" placeholder="فی (تومان)" />
+      </div>
+      <div class="flex justify-end gap-2">
+        <button onclick="saveInvMovement()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">ثبت و صدور سند</button>
+        <button onclick="closeModal('inv-modal')" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">بستن</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Alerts Modal -->
+  <div id="alerts-modal" class="modal-backdrop">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full p-5 shadow-2xl border border-slate-200 dark:border-slate-700 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-sm">🔔 مرکز هشدارهای هوشمند تراز ۳۶۰</h3>
+        <button onclick="closeModal('alerts-modal')" class="text-slate-400">✕</button>
+      </div>
+      <div id="modal-alerts-body" class="space-y-2 max-h-80 overflow-y-auto text-xs"></div>
+    </div>
+  </div>
+
+  <div id="toast-container"></div>
+
+  <!-- ==================== CORE ENGINE SCRIPT ==================== -->
+  <script>
+    const STORAGE_KEY = 'taraz360_enterprise_v2';
+    const MONTHS = ['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر'];
+    const ROLE_LABELS = { ceo: 'مدیرعامل (CEO)', accountant: 'حسابدار ارشد', sales: 'کارشناس فروش' };
+    const VIEW_TITLES = {
+      dashboard: 'داشبورد مدیریتی',
+      'ai-cfo': 'دستیار هوشمند اولویت‌بندی پرداخت و AI CFO',
+      coding: 'کدینگ ۴ سطحی حساب‌ها',
+      journal: 'دفتر روزنامه و ثبت سند',
+      ledger: 'دفتر کل و تراز آزمایشی',
+      statements: 'صورت‌های مالی و تحلیل نسبت‌ها',
+      costing: 'حسابداری صنعتی و بهای تمام‌شده (BOM)',
+      inventory: 'انبارداری و کاردکس کالا',
+      sales: 'فروش، فاکتور و پورسانت',
+      checks: 'کارتابل چک‌ها و سنی مطالبات',
+      whatif: 'شبیه‌ساز سناریو (What-If) و نقطه سر به سر',
+      closing: 'بستن حساب‌های پایان سال، Audit Log و تنظیمات'
+    };
+
+    let state = null;
+    let charts = {};
+
+    // ==================== INITIAL BALANCED DATA ====================
+    function createInitialState() {
+      const accounts = [
+        { code: '1101', group: '۱- دارایی‌ها', kl: '۱۱- دارایی جاری', name: 'موجودی نقد و بانک ملت/سامان', type: 'asset', normal: 'dr' },
+        { code: '1102', group: '۱- دارایی‌ها', kl: '۱۱- دارایی جاری', name: 'حساب‌های دریافتنی تجاری', type: 'asset', normal: 'dr' },
+        { code: '1103', group: '۱- دارایی‌ها', kl: '۱۱- دارایی جاری', name: 'اسناد دریافتنی (چک‌های مشتریان)', type: 'asset', normal: 'dr' },
+        { code: '1104', group: '۱- دارایی‌ها', kl: '۱۱- دارایی جاری', name: 'موجودی مواد اولیه و کالای ساخته', type: 'asset', normal: 'dr' },
+        { code: '1201', group: '۱- دارایی‌ها', kl: '۱۲- دارایی غیرجاری', name: 'ماشین‌آلات و تجهیزات خط تولید', type: 'asset', normal: 'dr' },
+        { code: '2101', group: '۲- بدهی‌ها', kl: '۲۱- بدهی جاری', name: 'حساب‌های پرداختنی تأمین‌کنندگان', type: 'liability', normal: 'cr' },
+        { code: '2102', group: '۲- بدهی‌ها', kl: '۲۱- بدهی جاری', name: 'اسناد پرداختنی (چک‌های صیادی)', type: 'liability', normal: 'cr' },
+        { code: '2103', group: '۲- بدهی‌ها', kl: '۲۱- بدهی جاری', name: 'بیمه و مالیات پرداختنی', type: 'liability', normal: 'cr' },
+        { code: '2104', group: '۲- بدهی‌ها', kl: '۲۱- بدهی جاری', name: 'حقوق و دستمزد پرداختنی', type: 'liability', normal: 'cr' },
+        { code: '2201', group: '۲- بدهی‌ها', kl: '۲۲- بدهی غیرجاری', name: 'تسهیلات بانکی بلندمدت', type: 'liability', normal: 'cr' },
+        { code: '3101', group: '۳- حقوق صاحبان سهام', kl: '۳۱- سرمایه', name: 'سرمایه ثبت‌شده شرکت', type: 'equity', normal: 'cr' },
+        { code: '3102', group: '۳- حقوق صاحبان سهام', kl: '۳۱- سرمایه', name: 'سود (زیان) انباشته', type: 'equity', normal: 'cr' },
+        { code: '4101', group: '۴- درآمدها', kl: '۴۱- درآمد عملیاتی', name: 'فروش محصولات صنعتی', type: 'revenue', normal: 'cr' },
+        { code: '4102', group: '۴- درآمدها', kl: '۴۱- درآمد عملیاتی', name: 'درآمد خدمات فنی و نصب', type: 'revenue', normal: 'cr' },
+        { code: '5101', group: '۵- بهای تمام‌شده', kl: '۵۱- بهای تمام‌شده', name: 'بهای تمام‌شده کالای فروش‌رفته', type: 'cogs', normal: 'dr' },
+        { code: '6101', group: '۶- هزینه‌های عملیاتی', kl: '۶۱- اداری و فروش', name: 'هزینه حقوق و دستمزد پرسنل', type: 'expense', normal: 'dr' },
+        { code: '6102', group: '۶- هزینه‌های عملیاتی', kl: '۶۱- اداری و فروش', name: 'هزینه اجاره، آب و برق صنعتی', type: 'expense', normal: 'dr' },
+        { code: '6103', group: '۶- هزینه‌های عملیاتی', kl: '۶۱- اداری و فروش', name: 'هزینه بازاریابی و پورسانت فروش', type: 'expense', normal: 'dr' },
+        { code: '6104', group: '۶- هزینه‌های عملیاتی', kl: '۶۱- اداری و فروش', name: 'هزینه مالی و استهلاک', type: 'expense', normal: 'dr' }
+      ];
+
+      // Balanced Opening + 9 Months of 1405 (values in Toman)
+      const vouchers = [
+        {
+          id: 1001, date: '1405/01/01', monthIdx: 0, desc: 'سند افتتاحیه سال مالی ۱۴۰۵ گروه صنعتی پیشرو',
+          lines: [
+            { code: '1101', desc: 'موجودی افتتاحیه بانک', dr: 1200000000, cr: 0 },
+            { code: '1102', desc: 'مطالبات انتقالی', dr: 450000000, cr: 0 },
+            { code: '1103', desc: 'چک‌های دریافتنی انتقالی', dr: 500000000, cr: 0 },
+            { code: '1104', desc: 'موجودی انبار اول دوره', dr: 1850000000, cr: 0 },
+            { code: '1201', desc: 'ماشین‌آلات خط تولید', dr: 3500000000, cr: 0 },
+            { code: '2101', desc: 'بدهی تأمین‌کنندگان', dr: 0, cr: 620000000 },
+            { code: '2102', desc: 'چک‌های پرداختنی انتقالی', dr: 0, cr: 480000000 },
+            { code: '2201', desc: 'وام تجهیز خط تولید', dr: 0, cr: 1400000000 },
+            { code: '3101', desc: 'سرمایه ثبت‌شده', dr: 0, cr: 4200000000 },
+            { code: '3102', desc: 'سود انباشته سنواتی', dr: 0, cr: 800000000 }
+          ]
+        }
+      ];
+
+      const monthlySales = [680, 740, 810, 790, 860, 920, 890, 960, 1050]; // Million Toman
+      let vid = 1002;
+      monthlySales.forEach((mRev, idx) => {
+        const rev = mRev * 1000000;
+        const cogs = Math.round(rev * 0.56);
+        const payroll = 145000000;
+        const rent = 42000000;
+        const mkt = Math.round(rev * 0.04);
+        const mNum = String(idx + 1).padStart(2, '0');
+        vouchers.push({
+          id: vid++, date: `1405/${mNum}/25`, monthIdx: idx,
+          desc: `جمع فروش و بهای تمام‌شده ${MONTHS[idx]} ۱۴۰۵`,
+          lines: [
+            { code: '1101', desc: 'دریافت نقدی فروش', dr: Math.round(rev * 0.72), cr: 0 },
+            { code: '1102', desc: 'فروش نسیه مشتریان', dr: rev - Math.round(rev * 0.72), cr: 0 },
+            { code: '4101', desc: 'فروش محصولات صنعتی', dr: 0, cr: Math.round(rev * 0.88) },
+            { code: '4102', desc: 'درآمد خدمات نصب', dr: 0, cr: rev - Math.round(rev * 0.88) },
+            { code: '5101', desc: 'بهای تمام‌شده فروش', dr: cogs, cr: 0 },
+            { code: '1104', desc: 'خروج از انبار', dr: 0, cr: cogs }
+          ]
+        });
+        vouchers.push({
+          id: vid++, date: `1405/${mNum}/28`, monthIdx: idx,
+          desc: `هزینه‌های عملیاتی و حقوق ${MONTHS[idx]} ۱۴۰۵`,
+          lines: [
+            { code: '6101', desc: 'حقوق و دستمزد', dr: payroll, cr: 0 },
+            { code: '6102', desc: 'اجاره و انرژی', dr: rent, cr: 0 },
+            { code: '6103', desc: 'بازاریابی و پورسانت', dr: mkt, cr: 0 },
+            { code: '6104', desc: 'هزینه مالی', dr: 18000000, cr: 0 },
+            { code: '1101', desc: 'پرداخت از بانک', dr: 0, cr: payroll + rent + mkt + 18000000 - 25000000 },
+            { code: '2103', desc: 'ذخیره بیمه و مالیات', dr: 0, cr: 25000000 }
+          ]
+        });
+      });
+
+      // Replenish inventory purchase so inventory stays realistic
+      vouchers.push({
+        id: vid++, date: '1405/09/10', monthIdx: 8,
+        desc: 'خرید مواد اولیه فولاد و قطعات الکترونیک فصل پاییز',
+        lines: [
+          { code: '1104', desc: 'ورود مواد اولیه به انبار', dr: 3600000000, cr: 0 },
+          { code: '1101', desc: 'پرداخت نقدی به تأمین‌کننده', dr: 0, cr: 2950000000 },
+          { code: '2101', desc: 'مانده پرداختنی تأمین‌کننده', dr: 0, cr: 650000000 }
+        ]
+      });
+
+      return {
+        company: { name: 'گروه صنعتی و بازرگانی پیشرو', nationalId: '14008542190' },
+        role: 'ceo',
+        currency: 'toman', // toman | rial
+        theme: 'light',
+        invMethod: 'avg',
+        budgetToday: 650000000,
+        cashFloor: 400000000,
+        nextVoucherId: vid,
+        accounts,
+        vouchers,
+        obligations: [
+          { id: 'OB-1', title: 'چک صیادی خرید ورق فولاد (سررسید فردا)', vendor: 'فولاد مبارکه سپاهان', amount: 260000000, daysLeft: 1, category: 'legal', discountOrPenalty: 0, paid: false, accCode: '2102' },
+          { id: 'OB-2', title: 'حق بیمه تأمین اجتماعی و مالیات حقوق آذر', vendor: 'سازمان تأمین اجتماعی', amount: 115000000, daysLeft: 2, category: 'legal', discountOrPenalty: 2, paid: false, accCode: '2103' },
+          { id: 'OB-3', title: 'تأمین قطعات برد کنترلی خط تولید A', vendor: 'پارس میکرو الکترونیک', amount: 185000000, daysLeft: 3, category: 'production', discountOrPenalty: 0, paid: false, accCode: '2101' },
+          { id: 'OB-4', title: 'فاکتور خرید موتور الکتریکی (۵٪ تخفیف نقدی)', vendor: 'الکتروژن صنعت', amount: 140000000, daysLeft: 4, category: 'discount', discountOrPenalty: 5, paid: false, accCode: '2101' },
+          { id: 'OB-5', title: 'حقوق و دستمزد پرسنل خط تولید آذر', vendor: 'پرسنل کارخانه', amount: 165000000, daysLeft: 5, category: 'payroll', discountOrPenalty: 0, paid: false, accCode: '2104' },
+          { id: 'OB-6', title: 'فاکتور خدمات حمل‌ونقل و لجستیک', vendor: 'باربری سریع شرق', amount: 75000000, daysLeft: 12, category: 'general', discountOrPenalty: 0, paid: false, accCode: '2101' },
+          { id: 'OB-7', title: 'بدهی بازسازی و دکوراسیون نمایشگاه', vendor: 'گروه معماری نوین', amount: 120000000, daysLeft: 18, category: 'general', discountOrPenalty: 0, paid: false, accCode: '2101' }
+        ],
+        boms: [
+          { id: 'BOM-1', name: 'تابلو برق صنعتی هوشمند ۴۰۰ آمپر', mat: 18500000, labor: 4200000, overhead: 2800000, pack: 900000, wastePct: 3, sellPrice: 36500000 },
+          { id: 'BOM-2', name: 'اینورتر کنترل دور موتور ۱۵ کیلووات', mat: 11200000, labor: 2600000, overhead: 1900000, pack: 600000, wastePct: 2.5, sellPrice: 23800000 },
+          { id: 'BOM-3', name: 'پمپ سانتریفیوژ فشار قوی استیل', mat: 14600000, labor: 3100000, overhead: 2100000, pack: 750000, wastePct: 4, sellPrice: 29500000 }
+        ],
+        inventory: [
+          { code: 'INV-01', name: 'تابلو برق صنعتی هوشمند ۴۰۰ آمپر', unit: 'دستگاه', qty: 32, unitCost: 27192000 },
+          { code: 'INV-02', name: 'اینورتر کنترل دور موتور ۱۵ کیلووات', unit: 'دستگاه', qty: 45, unitCost: 16707500 },
+          { code: 'INV-03', name: 'ورق فولاد گالوانیزه ۲ میل', unit: 'کیلوگرم', qty: 4200, unitCost: 85000 },
+          { code: 'INV-04', name: 'برد میکروکنترلر صنعتی PLC', unit: 'عدد', qty: 110, unitCost: 4200000 }
+        ],
+        cardex: [
+          { date: '1405/09/10', type: 'رسید ورود', item: 'ورق فولاد گالوانیزه ۲ میل', qty: 2000, cost: 85000, total: 170000000, vid: 1020 },
+          { date: '1405/09/18', type: 'حواله خروج', item: 'تابلو برق صنعتی هوشمند ۴۰۰ آمپر', qty: 4, cost: 27192000, total: 108768000, vid: 1018 }
+        ],
+        sales: [
+          { id: 'INV-501', date: '1405/09/12', customer: 'شرکت نفت و گاز پارس', product: 'تابلو برق صنعتی هوشمند ۴۰۰ آمپر', qty: 6, total: 219000000, rep: 'سارا محمدی', rate: 0.03 },
+          { id: 'INV-502', date: '1405/09/16', customer: 'صنایع غذایی میهن', product: 'اینورتر کنترل دور موتور ۱۵ کیلووات', qty: 8, total: 190400000, rep: 'رضا کریمی', rate: 0.025 },
+          { id: 'INV-503', date: '1405/09/21', customer: 'فولاد خوزستان', product: 'پمپ سانتریفیوژ فشار قوی استیل', qty: 5, total: 147500000, rep: 'امیر حسینی', rate: 0.03 }
+        ],
+        checks: [
+          { id: 'CH-1', type: 'دریافتی', sayad: '8845120093412011', party: 'شرکت نفت و گاز پارس', due: '1405/09/27', amount: 500000000, status: 'در جریان' },
+          { id: 'CH-2', type: 'دریافتی', sayad: '7712098845123099', party: 'صنایع غذایی میهن', due: '1405/10/05', amount: 180000000, status: 'در جریان' },
+          { id: 'CH-3', type: 'پرداختی', sayad: '9910456712340088', party: 'فولاد مبارکه سپاهان', due: '1405/09/26', amount: 260000000, status: 'در جریان' },
+          { id: 'CH-4', type: 'پرداختی', sayad: '6623901122334455', party: 'الکتروژن صنعت', due: '1405/10/12', amount: 140000000, status: 'در جریان' }
+        ],
+        aiChat: [
+          { role: 'ai', text: 'سلام! من مدیر مالی هوشمند تراز ۳۶۰ هستم. تمام ارقام دفتر روزنامه، نقدینگی و صف پرداخت شما را به‌صورت زنده می‌بینم. چطور می‌توانم در تصمیم‌گیری امروز کمکتان کنم؟' }
+        ],
+        auditLog: [
+          { time: '1405/09/25 09:00', role: 'مدیرعامل (CEO)', module: 'سیستم', action: 'بارگذاری موفق پایگاه داده تراز ۳۶۰ و کنترل توازن اسناد' }
+        ]
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        state = raw ? JSON.parse(raw) : createInitialState();
+      } catch (e) {
+        state = createInitialState();
+      }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function logAudit(module, action) {
+      const now = new Date();
+      const time = `1405/09/25 ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+      state.auditLog.unshift({ time, role: ROLE_LABELS[state.role], module, action });
+      if (state.auditLog.length > 100) state.auditLog.pop();
+    }
+
+    // ==================== FORMATTERS & HELPERS ====================
+    function fmtMoney(valToman) {
+      const mult = state.currency === 'rial' ? 10 : 1;
+      const v = Math.round((valToman || 0) * mult);
+      return v.toLocaleString('fa-IR');
+    }
+
+    function fmtMoneyUnit(valToman) {
+      return `${fmtMoney(valToman)} ${state.currency === 'rial' ? 'ریال' : 'تومان'}`;
+    }
+
+    function showToast(msg, type = 'success') {
+      const colors = { success: 'bg-emerald-600', error: 'bg-rose-600', info: 'bg-indigo-600', warning: 'bg-amber-600' };
+      const el = document.createElement('div');
+      el.className = `toast-item ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      document.getElementById('toast-container').appendChild(el);
+      setTimeout(() => el.remove(), 3500);
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    // ==================== DOUBLE-ENTRY ACCOUNTING ENGINE ====================
+    function computeLedgerSummary() {
+      const map = {};
+      state.accounts.forEach(a => {
+        map[a.code] = { ...a, sumDr: 0, sumCr: 0, balance: 0 };
+      });
+      state.vouchers.forEach(v => {
+        v.lines.forEach(l => {
+          if (!map[l.code]) return;
+          map[l.code].sumDr += Number(l.dr || 0);
+          map[l.code].sumCr += Number(l.cr || 0);
+        });
+      });
+      Object.values(map).forEach(a => {
+        a.balance = a.normal === 'dr' ? (a.sumDr - a.sumCr) : (a.sumCr - a.sumDr);
+      });
+      return map;
+    }
+
+    function computeFinancials() {
+      const acc = computeLedgerSummary();
+      const sumByType = t => Object.values(acc).filter(a => a.type === t).reduce((s, a) => s + a.balance, 0);
+
+      const revenue = sumByType('revenue');
+      const cogs = sumByType('cogs');
+      const expenses = sumByType('expense');
+      const grossProfit = revenue - cogs;
+      const netProfit = grossProfit - expenses;
+
+      const assets = sumByType('asset');
+      const liabilities = sumByType('liability');
+      const equityBase = sumByType('equity');
+      const totalEquity = equityBase + netProfit;
+
+      const cash = acc['1101']?.balance || 0;
+      const ar = (acc['1102']?.balance || 0) + (acc['1103']?.balance || 0);
+      const inventoryVal = acc['1104']?.balance || 0;
+      const currentAssets = cash + ar + inventoryVal;
+      const currentLiabilities = (acc['2101']?.balance || 0) + (acc['2102']?.balance || 0) + (acc['2103']?.balance || 0) + (acc['2104']?.balance || 0);
+
+      const isBalanced = Math.abs(assets - (liabilities + totalEquity)) < 2;
+
+      return {
+        acc, revenue, cogs, expenses, grossProfit, netProfit,
+        assets, liabilities, equityBase, totalEquity,
+        cash, ar, inventoryVal, currentAssets, currentLiabilities, isBalanced
+      };
+    }
+
+    function postVoucher(date, desc, lines, moduleName = 'دفتر روزنامه') {
+      const sumDr = lines.reduce((s, l) => s + Number(l.dr || 0), 0);
+      const sumCr = lines.reduce((s, l) => s + Number(l.cr || 0), 0);
+      if (Math.abs(sumDr - sumCr) > 1 || sumDr <= 0) {
+        showToast('خطا: سند تراز نیست!', 'error');
+        return null;
+      }
+      const mMatch = date.match(/1405\/(\d{2})/);
+      const monthIdx = mMatch ? Math.min(8, Math.max(0, parseInt(mMatch[1], 10) - 1)) : 8;
+      const voucher = { id: state.nextVoucherId++, date, monthIdx, desc, lines };
+      state.vouchers.push(voucher);
+      logAudit(moduleName, `ثبت سند شماره ${voucher.id}: ${desc} (${fmtMoneyUnit(sumDr)})`);
+      saveState();
+      recalculateAndRender();
+      return voucher;
+    }
+
+    // ==================== SMART ALERTS ENGINE ====================
+    function getSmartAlerts(fin) {
+      const alerts = [];
+      if (fin.cash < state.cashFloor) {
+        alerts.push({ level: 'critical', title: 'نقدینگی زیر کف ایمن!', text: `مانده نقد (${fmtMoneyUnit(fin.cash)}) کمتر از کف ایمن (${fmtMoneyUnit(state.cashFloor)}) است.` });
+      }
+      const urgentObs = state.obligations.filter(o => !o.paid && o.daysLeft <= 3);
+      if (urgentObs.length) {
+        alerts.push({ level: 'warning', title: `${urgentObs.length} تعهد پرداختنی فوری (زیر ۳ روز)`, text: `مجموع ${fmtMoneyUnit(urgentObs.reduce((s,o)=>s+o.amount,0))} نیازمند تصمیم فوری در صف AI CFO است.` });
+      }
+      const margin = fin.revenue > 0 ? (fin.netProfit / fin.revenue) * 100 : 0;
+      if (margin < 15) {
+        alerts.push({ level: 'warning', title: 'کاهش حاشیه سود خالص', text: `حاشیه سود فعلی ${margin.toFixed(1)}٪ است؛ بررسی بهای تمام‌شده توصیه می‌شود.` });
+      } else {
+        alerts.push({ level: 'ok', title: 'سلامت سودآوری مطلوب', text: `حاشیه سود خالص ${margin.toFixed(1)}٪ بالاتر از هدف بودجه است.` });
+      }
+      const dueChecks = state.checks.filter(c => c.status === 'در جریان');
+      if (dueChecks.length) {
+        alerts.push({ level: 'info', title: `${dueChecks.length} چک صیادی در جریان`, text: 'کارتابل چک‌ها را برای وصول و پاس کردن به‌موقع بررسی کنید.' });
+      }
+      return alerts;
+    }
+
+    // ==================== 1. RENDER DASHBOARD ====================
+    function renderDashboard(fin) {
+      const margin = fin.revenue > 0 ? ((fin.netProfit / fin.revenue) * 100).toFixed(1) : '0.0';
+      const kpis = [
+        { label: 'درآمد کل (۹ ماهه)', val: fmtMoney(fin.revenue), sub: state.currency === 'rial' ? 'ریال' : 'تومان', color: 'from-indigo-500 to-blue-600', icon: '📈' },
+        { label: 'سود خالص دوره', val: fmtMoney(fin.netProfit), sub: `حاشیه سود: ${margin}٪`, color: 'from-emerald-500 to-teal-600', icon: '💎' },
+        { label: 'نقدینگی در دسترس', val: fmtMoney(fin.cash), sub: fin.cash >= state.cashFloor ? 'بالای کف ایمن ✓' : 'هشدار کف ایمن!', color: 'from-cyan-500 to-sky-600', icon: '🏦' },
+        { label: 'مطالبات و چک دریافتی', val: fmtMoney(fin.ar), sub: 'دارایی جاری قابل وصول', color: 'from-amber-500 to-orange-600', icon: '🤝' },
+        { label: 'کل بدهی‌ها', val: fmtMoney(fin.liabilities), sub: 'جاری + بلندمدت', color: 'from-rose-500 to-pink-600', icon: '⚖️' },
+        { label: 'ارزش موجودی انبار', val: fmtMoney(fin.inventoryVal), sub: 'مواد اولیه و محصول', color: 'from-violet-500 to-purple-600', icon: '📦' }
+      ];
+
+      document.getElementById('dash-kpis').innerHTML = kpis.map(k => `
+        <div class="app-card p-3.5 relative overflow-hidden">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">${k.label}</span>
+            <span class="w-8 h-8 rounded-lg bg-gradient-to-br ${k.color} text-white flex items-center justify-center text-sm shadow">${k.icon}</span>
+          </div>
+          <div class="text-base sm:text-lg font-extrabold num-fa">${k.val}</div>
+          <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">${k.sub}</div>
+        </div>
+      `).join('');
+
+      // Liquidity Box
+      const pendingObs = state.obligations.filter(o => !o.paid).reduce((s, o) => s + o.amount, 0);
+      document.getElementById('dash-liquidity-box').innerHTML = `
+        <div class="flex justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60"><span>مانده بانک و صندوق:</span><strong class="num-fa text-emerald-600">${fmtMoneyUnit(fin.cash)}</strong></div>
+        <div class="flex justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60"><span>جمع تعهدات پرداختنی باز (صف AI):</span><strong class="num-fa text-rose-600">${fmtMoneyUnit(pendingObs)}</strong></div>
+        <div class="flex justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60"><span>کف ایمن نقدینگی تعریف‌شده:</span><strong class="num-fa text-indigo-600">${fmtMoneyUnit(state.cashFloor)}</strong></div>
+        <div class="flex justify-between p-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-900/30 font-bold"><span>مازاد نقدینگی قابل تخصیص:</span><strong class="num-fa text-indigo-700 dark:text-indigo-300">${fmtMoneyUnit(Math.max(0, fin.cash - state.cashFloor))}</strong></div>
+      `;
+
+      // Alerts
+      const alerts = getSmartAlerts(fin);
+      document.getElementById('alert-count-badge').textContent = alerts.filter(a => a.level !== 'ok').length;
+      const alertHtml = alerts.map(a => {
+        const cls = a.level === 'critical' ? 'border-rose-300 bg-rose-50 dark:bg-rose-900/20 text-rose-800 dark:text-rose-200'
+          : a.level === 'warning' ? 'border-amber-300 bg-amber-50 dark:bg-amber-900/20 text-amber-800 dark:text-amber-200'
+          : a.level === 'ok' ? 'border-emerald-300 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-800 dark:text-emerald-200'
+          : 'border-blue-300 bg-blue-50 dark:bg-blue-900/20 text-blue-800 dark:text-blue-200';
+        return `<div class="p-2.5 rounded-xl border ${cls} text-xs"><div class="font-bold">${a.title}</div><div class="opacity-90 mt-0.5">${a.text}</div></div>`;
+      }).join('');
+      document.getElementById('dash-alerts-list').innerHTML = alertHtml;
+      document.getElementById('modal-alerts-body').innerHTML = alertHtml;
+
+      // Monthly Chart
+      const mRev = Array(9).fill(0), mExp = Array(9).fill(0);
+      state.vouchers.forEach(v => {
+        const m = v.monthIdx ?? 8;
+        v.lines.forEach(l => {
+          const a = fin.acc[l.code];
+          if (!a) return;
+          if (a.type === 'revenue') mRev[m] += (l.cr - l.dr);
+          if (a.type === 'cogs' || a.type === 'expense') mExp[m] += (l.dr - l.cr);
+        });
+      });
+      const mProf = mRev.map((r, i) => r - mExp[i]);
+
+      renderChart('chart-monthly', 'bar', {
+        labels: MONTHS,
+        datasets: [
+          { label: 'درآمد', data: mRev, backgroundColor: '#4F46E5', borderRadius: 6 },
+          { label: 'بهای تمام‌شده و هزینه', data: mExp, backgroundColor: '#F43F5E', borderRadius: 6 },
+          { label: 'سود خالص', data: mProf, type: 'line', borderColor: '#10B981', backgroundColor: '#10B981', tension: 0.35, borderWidth: 2.5 }
+        ]
+      });
+
+      // Expense Donut
+      const expAccs = Object.values(fin.acc).filter(a => (a.type === 'expense' || a.type === 'cogs') && a.balance > 0);
+      renderChart('chart-expenses', 'doughnut', {
+        labels: expAccs.map(a => a.name),
+        datasets: [{ data: expAccs.map(a => a.balance), backgroundColor: ['#4F46E5','#10B981','#F59E0B','#EF4444','#8B5CF6','#06B6D4'] }]
+      }, { cutout: '62%' });
+    }
+
+    function renderChart(canvasId, type, data, extraOptions = {}) {
+      const ctx = document.getElementById(canvasId);
+      if (!ctx) return;
+      if (charts[canvasId]) charts[canvasId].destroy();
+      const isDark = document.documentElement.classList.contains('dark');
+      charts[canvasId] = new Chart(ctx, {
+        type, data,
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: isDark ? '#CBD5E1' : '#334155', font: { family: 'Vazirmatn', size: 11 } } } },
+          scales: type === 'doughnut' ? {} : {
+            x: { ticks: { color: isDark ? '#94A3B8' : '#475569', font: { family: 'Vazirmatn', size: 11 } }, grid: { display: false } },
+            y: { ticks: { color: isDark ? '#94A3B8' : '#475569', font: { family: 'Vazirmatn', size: 10 } }, grid: { color: isDark ? '#1E293B' : '#E2E8F0' } }
+          },
+          ...extraOptions
+        }
+      });
+    }
+
+    // ==================== 2. AI CFO & PAYMENT PRIORITY ENGINE ====================
+    function scoreObligations(fin) {
+      const budget = Number(document.getElementById('ai-budget-input')?.value || state.budgetToday);
+      const floor = Number(document.getElementById('ai-floor-input')?.value || state.cashFloor);
+      const allocatable = Math.min(budget, Math.max(0, fin.cash - floor));
+
+      const scored = state.obligations.filter(o => !o.paid).map(o => {
+        // 1. Legal & Credit Risk (0-35)
+        let legal = o.category === 'legal' ? 35 : o.category === 'payroll' ? 28 : o.category === 'production' ? 18 : 8;
+        if (o.daysLeft <= 2) legal = Math.min(35, legal + 8);
+
+        // 2. Operational Sensitivity (0-30)
+        let ops = o.category === 'production' ? 30 : o.category === 'payroll' ? 26 : o.category === 'legal' ? 20 : 8;
+
+        // 3. Opportunity Cost (0-20)
+        let opp = o.category === 'discount' ? Math.min(20, 12 + o.discountOrPenalty * 2) : (o.discountOrPenalty > 0 ? 15 : 5);
+
+        // 4. Liquidity Fit (0-15)
+        let liq = o.amount <= allocatable ? 15 : (o.amount <= fin.cash ? 8 : 2);
+
+        const totalScore = Math.min(100, Math.round(legal + ops + opp + liq));
+        let badge = 'استاندارد', badgeCls = 'bg-blue-100 text-blue-700', reason = 'در صف عادی پرداخت';
+        if (totalScore >= 80) {
+          badge = 'بحرانی / فوری'; badgeCls = 'bg-rose-100 text-rose-700';
+          reason = o.category === 'legal' ? 'ریسک بالای برگشت چک یا جریمه قانونی' : 'جلوگیری از توقف خط تولید و حفظ تعهدات کلیدی';
+        } else if (o.category === 'discount' || o.discountOrPenalty >= 3) {
+          badge = 'فرصت تخفیف'; badgeCls = 'bg-amber-100 text-amber-800';
+          reason = `صرفه‌جویی ${o.discountOrPenalty}٪ معادل ${fmtMoneyUnit(o.amount * o.discountOrPenalty / 100)} در صورت پرداخت نقدی`;
+        } else if (totalScore < 55) {
+          badge = 'قابل تعویق'; badgeCls = 'bg-slate-200 text-slate-700';
+          reason = 'ریسک عملیاتی پایین؛ مناسب برای مذاکره تمدید سررسید';
+        }
+        return { ...o, legal, ops, opp, liq, totalScore, badge, badgeCls, reason };
+      }).sort((a, b) => b.totalScore - a.totalScore);
+
+      let remaining = allocatable;
+      scored.forEach(item => {
+        if (item.amount <= remaining && item.totalScore >= 55) {
+          item.recommended = true;
+          remaining -= item.amount;
+        } else {
+          item.recommended = false;
+        }
+      });
+      return { scored, allocatable, remaining };
+    }
+
+    function renderAiCfo() {
+      const fin = computeFinancials();
+      const bIn = document.getElementById('ai-budget-input');
+      const fIn = document.getElementById('ai-floor-input');
+      if (!bIn.value) bIn.value = state.budgetToday;
+      if (!fIn.value) fIn.value = state.cashFloor;
+      state.budgetToday = Number(bIn.value || 0);
+      state.cashFloor = Number(fIn.value || 0);
+
+      const { scored, allocatable } = scoreObligations(fin);
+      document.getElementById('ai-bank-balance').textContent = fmtMoneyUnit(fin.cash);
+      document.getElementById('ai-allocatable').textContent = fmtMoneyUnit(allocatable);
+
+      const recCount = scored.filter(s => s.recommended).length;
+      const recSum = scored.filter(s => s.recommended).reduce((s, o) => s + o.amount, 0);
+      document.getElementById('ai-summary-pills').innerHTML = `
+        <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 font-bold">منتخب پرداخت امروز: ${recCount} مورد (${fmtMoneyUnit(recSum)})</span>
+        <span class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold">قابل تعویق: ${scored.length - recCount} مورد</span>
+      `;
+
+      document.getElementById('ai-obligations-tbody').innerHTML = scored.length ? scored.map((o, idx) => `
+        <tr class="${o.recommended ? 'bg-emerald-50/40 dark:bg-emerald-900/10' : ''}">
+          <td>
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-extrabold flex items-center justify-center">${idx + 1}</span>
+              <div>
+                <div class="font-extrabold text-sm num-fa">${o.totalScore}/100</div>
+                ${o.recommended ? '<span class="text-[10px] text-emerald-600 font-bold">✓ منتخب امروز</span>' : '<span class="text-[10px] text-slate-400">تعویق پیشنهادی</span>'}
+              </div>
+            </div>
+          </td>
+          <td>
+            <div class="font-bold">${o.title}</div>
+            <div class="text-[11px] text-slate-500">${o.vendor}</div>
+          </td>
+          <td class="num-fa font-semibold ${o.daysLeft <= 2 ? 'text-rose-600' : ''}">${o.daysLeft} روز دیگر</td>
+          <td class="num-fa font-bold">${fmtMoney(o.amount)}</td>
+          <td class="text-[10px] leading-4 text-slate-500">
+            قانونی: <b>${o.legal}</b> | تولید: <b>${o.ops}</b><br/>
+            فرصت: <b>${o.opp}</b> | نقدینگی: <b>${o.liq}</b>
+          </td>
+          <td>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${o.badgeCls}">${o.badge}</span>
+            <div class="text-[11px] text-slate-500 mt-1">${o.reason}</div>
+          </td>
+          <td>
+            <div class="flex flex-col gap-1">
+              <button onclick="paySingleObligation('${o.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold">پرداخت و صدور سند</button>
+              ${!o.recommended ? `<button onclick="generateDeferralMessage('${o.id}')" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 hover:bg-amber-200 text-[11px] font-bold">✉️ متن تمدید سررسید</button>` : ''}
+            </div>
+          </td>
+        </tr>
+      `).join('') : `<tr><td colspan="7" class="text-center py-8 text-emerald-600 font-bold">🎉 تمام تعهدات پرداختنی تسویه شده‌اند!</td></tr>`;
+
+      renderAiChat();
+    }
+
+    function syncBudgetFromBank() {
+      const fin = computeFinancials();
+      const safe = Math.max(0, fin.cash - state.cashFloor);
+      document.getElementById('ai-budget-input').value = safe;
+      state.budgetToday = safe;
+      renderAiCfo();
+      showToast('بودجه امروز از مانده بانک (با کسر کف ایمن) تنظیم شد.', 'info');
+    }
+
+    function paySingleObligation(obId) {
+      const ob = state.obligations.find(o => o.id === obId && !o.paid);
+      if (!ob) return;
+      const fin = computeFinancials();
+      if (fin.cash < ob.amount) {
+        showToast('موجودی نقد و بانک برای این پرداخت کافی نیست!', 'error');
+        return;
+      }
+      ob.paid = true;
+      postVoucher('1405/09/25', `پرداخت هوشمند: ${ob.title} (${ob.vendor})`, [
+        { code: ob.accCode || '2101', desc: `تسویه ${ob.vendor}`, dr: ob.amount, cr: 0 },
+        { code: '1101', desc: 'پرداخت از حساب بانک', dr: 0, cr: ob.amount }
+      ], 'AI CFO');
+      showToast(`پرداخت «${ob.title}» انجام و سند آن ثبت شد.`, 'success');
+    }
+
+    function executeRecommendedPayments() {
+      const fin = computeFinancials();
+      const { scored } = scoreObligations(fin);
+      const recs = scored.filter(s => s.recommended);
+      if (!recs.length) {
+        showToast('هیچ ردیفی در سقف بودجه امروز برای پرداخت انتخاب نشده است.', 'warning');
+        return;
+      }
+      const lines = [];
+      let total = 0;
+      recs.forEach(r => {
+        const ob = state.obligations.find(o => o.id === r.id);
+        if (ob) ob.paid = true;
+        lines.push({ code: r.accCode || '2101', desc: `تسویه ${r.vendor}`, dr: r.amount, cr: 0 });
+        total += r.amount;
+      });
+      lines.push({ code: '1101', desc: 'پرداخت گروهی صف هوشمند', dr: 0, cr: total });
+      postVoucher('1405/09/25', `اجرای گروهی ${recs.length} پرداخت اولویت‌دار صف AI CFO`, lines, 'AI CFO');
+      showToast(`${recs.length} پرداخت منتخب با موفقیت اجرا و سند حسابداری صادر شد.`, 'success');
+    }
+
+    function openAddObligationModal() { openModal('ob-modal'); }
+    function saveNewObligation() {
+      const title = document.getElementById('ob-title').value.trim();
+      const vendor = document.getElementById('ob-vendor').value.trim();
+      const amount = Number(document.getElementById('ob-amount').value);
+      const daysLeft = Number(document.getElementById('ob-days').value || 5);
+      const category = document.getElementById('ob-cat').value;
+      const discountOrPenalty = Number(document.getElementById('ob-discount').value || 0);
+      if (!title || !vendor || amount <= 0) return showToast('لطفاً اطلاعات تعهد را کامل وارد کنید.', 'error');
+      state.obligations.push({ id: 'OB-' + Date.now(), title, vendor, amount, daysLeft, category, discountOrPenalty, paid: false, accCode: '2101' });
+      logAudit('AI CFO', `افزودن تعهد جدید: ${title}`);
+      saveState();
+      closeModal('ob-modal');
+      recalculateAndRender();
+      showToast('تعهد جدید به صف هوشمند اضافه شد.', 'success');
+    }
+
+    // ==================== GEMINI API + OFFLINE FALLBACK ====================
+    async function callGeminiWithFallback(prompt, fallbackFn) {
+      const apiKey = "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      const payload = {
+        contents: [{ parts: [{ text: prompt }] }],
+        systemInstruction: { parts: [{ text: 'تو مدیر مالی ارشد (AI CFO) سامانه حسابداری تراز ۳۶۰ هستی. به فارسی دقیق، حرفه‌ای، کوتاه و عددی بر اساس داده‌های واقعی شرکت پاسخ بده.' }] }
+      };
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          const res = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (text) return text;
+        } catch (e) {
+          await new Promise(r => setTimeout(r, 700 * (attempt + 1)));
+        }
+      }
+      return fallbackFn();
+    }
+
+    function renderAiChat() {
+      const box = document.getElementById('ai-chat-box');
+      box.innerHTML = state.aiChat.map(m => `
+        <div class="flex ${m.role === 'user' ? 'justify-start' : 'justify-end'}">
+          <div class="max-w-[85%] p-2.5 rounded-xl whitespace-pre-line leading-5 ${m.role === 'user' ? 'bg-indigo-600 text-white' : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700'}">
+            <div class="text-[10px] opacity-70 font-bold mb-0.5">${m.role === 'user' ? 'شما' : '🤖 مدیر مالی هوشمند (AI CFO)'}</div>
+            ${m.text}
+          </div>
+        </div>
+      `).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function clearAiChat() {
+      state.aiChat = [{ role: 'ai', text: 'گفتگو پاک شد. هر سوالی درباره نقدینگی، اولویت پرداخت یا سودآوری دارید بپرسید.' }];
+      saveState(); renderAiChat();
+    }
+
+    function askQuickCfo(q) {
+      document.getElementById('ai-chat-input').value = q;
+      handleAiChatSubmit(new Event('submit'));
+    }
+
+    async function handleAiChatSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('ai-chat-input');
+      const q = input.value.trim();
+      if (!q) return;
+      input.value = '';
+      state.aiChat.push({ role: 'user', text: q });
+      state.aiChat.push({ role: 'ai', text: 'در حال تحلیل داده‌های زنده مالی...' });
+      renderAiChat();
+
+      const fin = computeFinancials();
+      const { scored } = scoreObligations(fin);
+      const context = `نقدینگی فعلی: ${fmtMoneyUnit(fin.cash)} | کف ایمن: ${fmtMoneyUnit(state.cashFloor)} | سود خالص: ${fmtMoneyUnit(fin.netProfit)} | تعهدات باز: ${scored.map(s => `${s.title} (${fmtMoneyUnit(s.amount)}، امتیاز ${s.totalScore})`).join('؛ ')}. سوال مدیر: ${q}`;
+
+      const answer = await callGeminiWithFallback(context, () => {
+        const deferrable = scored.filter(s => !s.recommended);
+        const critical = scored.filter(s => s.totalScore >= 80);
+        const discountItems = scored.filter(s => s.discountOrPenalty >= 3);
+        if (q.includes('تخفیف')) {
+          return discountItems.length
+            ? `بر اساس داده‌های فعلی، ${discountItems.map(d => `«${d.title}» با ${d.discountOrPenalty}٪ تخفیف (${fmtMoneyUnit(d.amount * d.discountOrPenalty / 100)} صرفه‌جویی)`).join(' و ')} فرصت تخفیف نقدی دارند. با توجه به مانده نقد ${fmtMoneyUnit(fin.cash)}، پرداخت زودهنگام آن‌ها کاملاً به‌صرفه است.`
+            : 'در حال حاضر فاکتور دارای تخفیف نقدی فعال در صف پرداخت وجود ندارد.';
+        }
+        return `تحلیل زنده AI CFO بر اساس مانده نقد ${fmtMoneyUnit(fin.cash)}:\n۱) اقلام حیاتی غیرقابل تعویق (${critical.length} مورد): ${critical.map(c => c.title).join('، ') || 'ندارد'}.\n۲) پیشنهاد تعویق امن برای حفظ خط تولید: ${deferrable.map(d => `«${d.title}» (${fmtMoneyUnit(d.amount)})`).join(' و ') || 'همه اقلام قابل پرداخت هستند'}.\n۳) با این چیدمان، کف ایمن نقدینگی (${fmtMoneyUnit(state.cashFloor)}) حفظ شده و هیچ وقفه تولیدی ایجاد نمی‌شود.`;
+      });
+
+      state.aiChat[state.aiChat.length - 1].text = answer;
+      saveState();
+      renderAiChat();
+    }
+
+    async function generateDeferralMessage(obId) {
+      const ob = state.obligations.find(o => o.id === obId);
+      if (!ob) return;
+      document.getElementById('defer-text').value = 'در حال نگارش متن حرفه‌ای درخواست تمدید سررسید...';
+      openModal('defer-modal');
+      const prompt = `یک پیام/ایمیل کوتاه، بسیار محترمانه و حرفه‌ای به فارسی از طرف مدیریت مالی «${state.company.name}» خطاب به «${ob.vendor}» بنویس برای درخواست تمدید ۱۰ روزه سررسید «${ob.title}» به مبلغ ${fmtMoneyUnit(ob.amount)} با تأکید بر تداوم همکاری بلندمدت.`;
+      const txt = await callGeminiWithFallback(prompt, () =>
+`با سلام و احترام خدمت مدیریت محترم ${ob.vendor}،
+
+ضمن تشکر از همکاری ارزشمند و مستمر آن مجموعه با ${state.company.name}، به استحضار می‌رساند با توجه به برنامه‌ریزی جریان نقدینگی پایان فصل، خواهشمند است مساعدت فرمایید سررسید «${ob.title}» به مبلغ ${fmtMoneyUnit(ob.amount)} به مدت ۱۰ روز تمدید گردد.
+
+اطمینان می‌دهیم تسویه کامل در تاریخ جدید بدون هیچ‌گونه تأخیر انجام خواهد شد.
+
+با سپاس فراوان
+مدیریت مالی ${state.company.name}`
+      );
+      document.getElementById('defer-text').value = txt;
+    }
+
+    function copyDeferText() {
+      const el = document.getElementById('defer-text');
+      el.select();
+      document.execCommand('copy');
+      showToast('متن درخواست تمدید در کلیپ‌بورد کپی شد.', 'success');
+    }
+
+    // ==================== 3. CODING ====================
+    function renderCoding() {
+      const fin = computeFinancials();
+      const q = (document.getElementById('coding-search')?.value || '').trim();
+      const list = Object.values(fin.acc).filter(a => !q || a.code.includes(q) || a.name.includes(q));
+      document.getElementById('coding-tbody').innerHTML = list.map(a => `
+        <tr>
+          <td class="font-mono font-bold text-indigo-600 dark:text-indigo-400">${a.code}</td>
+          <td>${a.group}</td>
+          <td>${a.kl}</td>
+          <td class="font-semibold">${a.name}</td>
+          <td><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${a.normal === 'dr' ? 'bg-blue-100 text-blue-700' : 'bg-purple-100 text-purple-700'}">${a.normal === 'dr' ? 'بدهکار' : 'بستانکار'}</span></td>
+          <td class="num-fa font-bold">${fmtMoney(a.balance)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function openAddAccountModal() { openModal('acc-modal'); }
+    function saveNewAccount() {
+      const code = document.getElementById('acc-code').value.trim();
+      const name = document.getElementById('acc-name').value.trim();
+      const type = document.getElementById('acc-type').value;
+      if (!code || !name) return showToast('کد و عنوان حساب الزامی است.', 'error');
+      if (state.accounts.some(a => a.code === code)) return showToast('این کد حساب تکراری است.', 'error');
+      const groups = { asset: ['۱- دارایی‌ها','۱۱- دارایی جاری','dr'], liability: ['۲- بدهی‌ها','۲۱- بدهی جاری','cr'], equity: ['۳- حقوق صاحبان سهام','۳۱- سرمایه','cr'], revenue: ['۴- درآمدها','۴۱- درآمد عملیاتی','cr'], cogs: ['۵- بهای تمام‌شده','۵۱- بهای تمام‌شده','dr'], expense: ['۶- هزینه‌های عملیاتی','۶۱- اداری و فروش','dr'] };
+      const [group, kl, normal] = groups[type];
+      state.accounts.push({ code, group, kl, name, type, normal });
+      logAudit('کدینگ', `تعریف حساب جدید ${code} - ${name}`);
+      saveState(); closeModal('acc-modal'); recalculateAndRender();
+      showToast('حساب جدید با موفقیت اضافه شد.', 'success');
+    }
+
+    // ==================== 4. JOURNAL & VOUCHERS ====================
+    function initVoucherLines() {
+      const tb = document.getElementById('voucher-lines-tbody');
+      if (tb.children.length === 0) { addVoucherLine(); addVoucherLine(); }
+    }
+
+    function addVoucherLine() {
+      const opts = state.accounts.map(a => `<option value="${a.code}">${a.code} - ${a.name}</option>`).join('');
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><select class="app-input v-code">${opts}</select></td>
+        <td><input type="text" class="app-input v-ldesc" placeholder="شرح آرتیکل" /></td>
+        <td><input type="number" class="app-input v-dr" value="0" oninput="updateVoucherTotals()" /></td>
+        <td><input type="number" class="app-input v-cr" value="0" oninput="updateVoucherTotals()" /></td>
+        <td><button onclick="this.closest('tr').remove(); updateVoucherTotals();" class="text-rose-500 font-bold px-2">✕</button></td>
+      `;
+      document.getElementById('voucher-lines-tbody').appendChild(tr);
+      updateVoucherTotals();
+    }
+
+    function updateVoucherTotals() {
+      let dr = 0, cr = 0;
+      document.querySelectorAll('#voucher-lines-tbody tr').forEach(tr => {
+        dr += Number(tr.querySelector('.v-dr').value || 0);
+        cr += Number(tr.querySelector('.v-cr').value || 0);
+      });
+      document.getElementById('v-sum-dr').textContent = fmtMoney(dr);
+      document.getElementById('v-sum-cr').textContent = fmtMoney(cr);
+      const st = document.getElementById('v-balance-status');
+      if (dr > 0 && dr === cr) {
+        st.textContent = 'تراز ✓'; st.className = 'px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold';
+      } else {
+        st.textContent = `اختلاف: ${fmtMoney(Math.abs(dr - cr))}`; st.className = 'px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-bold';
+      }
+    }
+
+    function saveManualVoucher() {
+      const date = document.getElementById('v-date').value.trim() || '1405/09/25';
+      const desc = document.getElementById('v-desc').value.trim() || 'سند حسابداری دستی';
+      const lines = [];
+      document.querySelectorAll('#voucher-lines-tbody tr').forEach(tr => {
+        const dr = Number(tr.querySelector('.v-dr').value || 0);
+        const cr = Number(tr.querySelector('.v-cr').value || 0);
+        if (dr > 0 || cr > 0) {
+          lines.push({ code: tr.querySelector('.v-code').value, desc: tr.querySelector('.v-ldesc').value || desc, dr, cr });
+        }
+      });
+      if (postVoucher(date, desc, lines, 'دفتر روزنامه')) {
+        document.getElementById('v-desc').value = '';
+        document.getElementById('voucher-lines-tbody').innerHTML = '';
+        initVoucherLines();
+        showToast('سند حسابداری با موفقیت ثبت شد.', 'success');
+      }
+    }
+
+    function renderJournal() {
+      initVoucherLines();
+      const q = (document.getElementById('journal-search')?.value || '').trim();
+      const list = [...state.vouchers].reverse().filter(v => !q || String(v.id).includes(q) || v.desc.includes(q));
+      document.getElementById('journal-tbody').innerHTML = list.map(v => {
+        const tot = v.lines.reduce((s, l) => s + Number(l.dr || 0), 0);
+        return `
+          <tr>
+            <td class="font-bold num-fa">#${v.id}</td>
+            <td class="num-fa">${v.date}</td>
+            <td class="font-medium">${v.desc}</td>
+            <td class="num-fa">${v.lines.length}</td>
+            <td class="num-fa font-bold">${fmtMoney(tot)}</td>
+            <td><button onclick="printVoucher(${v.id})" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold">🖨️ چاپ</button></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // ==================== 5. LEDGER & TRIAL BALANCE ====================
+    function renderLedger() {
+      const fin = computeFinancials();
+      const sel = document.getElementById('ledger-account-select');
+      const curVal = sel.value || '1101';
+      sel.innerHTML = state.accounts.map(a => `<option value="${a.code}" ${a.code === curVal ? 'selected' : ''}>${a.code} - ${a.name}</option>`).join('');
+      const acc = fin.acc[sel.value];
+      let running = 0;
+      const rows = [];
+      state.vouchers.forEach(v => {
+        v.lines.filter(l => l.code === sel.value).forEach(l => {
+          running += acc.normal === 'dr' ? (l.dr - l.cr) : (l.cr - l.dr);
+          rows.push(`<tr><td class="num-fa">#${v.id}</td><td class="num-fa">${v.date}</td><td>${l.desc || v.desc}</td><td class="num-fa">${fmtMoney(l.dr)}</td><td class="num-fa">${fmtMoney(l.cr)}</td><td class="num-fa font-bold">${fmtMoney(running)}</td></tr>`);
+        });
+      });
+      document.getElementById('ledger-tbody').innerHTML = rows.join('') || '<tr><td colspan="6" class="text-center py-4 text-slate-400">گردشی برای این حساب ثبت نشده است.</td></tr>';
+
+      // Trial Balance
+      let tDr = 0, tCr = 0, bDr = 0, bCr = 0;
+      document.getElementById('tb-tbody').innerHTML = Object.values(fin.acc).map(a => {
+        const net = a.sumDr - a.sumCr;
+        const mDr = net > 0 ? net : 0;
+        const mCr = net < 0 ? -net : 0;
+        tDr += a.sumDr; tCr += a.sumCr; bDr += mDr; bCr += mCr;
+        return `<tr><td class="font-mono font-bold">${a.code}</td><td>${a.name}</td><td class="num-fa">${fmtMoney(a.sumDr)}</td><td class="num-fa">${fmtMoney(a.sumCr)}</td><td class="num-fa font-bold text-blue-600">${fmtMoney(mDr)}</td><td class="num-fa font-bold text-purple-600">${fmtMoney(mCr)}</td></tr>`;
+      }).join('');
+      document.getElementById('tb-tfoot').innerHTML = `<tr><td colspan="2" class="p-3">جمع کل تراز آزمایشی</td><td class="p-3 num-fa">${fmtMoney(tDr)}</td><td class="p-3 num-fa">${fmtMoney(tCr)}</td><td class="p-3 num-fa text-emerald-600">${fmtMoney(bDr)}</td><td class="p-3 num-fa text-emerald-600">${fmtMoney(bCr)}</td></tr>`;
+    }
+
+    // ==================== 6. FINANCIAL STATEMENTS & RATIOS ====================
+    function renderStatements(fin) {
+      document.getElementById('stmt-income').innerHTML = `
+        <div class="flex justify-between p-2 rounded-lg bg-slate-50 dark:bg-slate-800/50"><span>درآمدهای عملیاتی کل</span><strong class="num-fa text-emerald-600">${fmtMoneyUnit(fin.revenue)}</strong></div>
+        <div class="flex justify-between p-2 rounded-lg"><span>(-) بهای تمام‌شده کالای فروش‌رفته</span><strong class="num-fa text-rose-600">(${fmtMoneyUnit(fin.cogs)})</strong></div>
+        <div class="flex justify-between p-2 rounded-lg bg-indigo-50 dark:bg-indigo-900/30 font-bold"><span>سود ناخالص</span><strong class="num-fa">${fmtMoneyUnit(fin.grossProfit)}</strong></div>
+        <div class="flex justify-between p-2 rounded-lg"><span>(-) هزینه‌های عملیاتی و مالی</span><strong class="num-fa text-rose-600">(${fmtMoneyUnit(fin.expenses)})</strong></div>
+        <div class="flex justify-between p-3 rounded-xl bg-emerald-600 text-white font-extrabold text-sm"><span>سود خالص دوره</span><strong class="num-fa">${fmtMoneyUnit(fin.netProfit)}</strong></div>
+      `;
+
+      const badge = document.getElementById('bs-balance-badge');
+      badge.textContent = fin.isBalanced ? 'ترازنامه کاملاً تراز است ✓' : 'عدم توازن!';
+      badge.className = `px-2.5 py-0.5 rounded-full text-[11px] font-bold ${fin.isBalanced ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`;
+
+      document.getElementById('stmt-balance').innerHTML = `
+        <div class="flex justify-between p-2 rounded-lg bg-slate-50 dark:bg-slate-800/50"><span>جمع دارایی‌های جاری</span><strong class="num-fa">${fmtMoneyUnit(fin.currentAssets)}</strong></div>
+        <div class="flex justify-between p-2 rounded-lg"><span>جمع دارایی‌های غیرجاری</span><strong class="num-fa">${fmtMoneyUnit(fin.assets - fin.currentAssets)}</strong></div>
+        <div class="flex justify-between p-2.5 rounded-lg bg-blue-50 dark:bg-blue-900/30 font-extrabold"><span>جمع کل دارایی‌ها</span><strong class="num-fa">${fmtMoneyUnit(fin.assets)}</strong></div>
+        <div class="flex justify-between p-2 rounded-lg"><span>جمع کل بدهی‌ها</span><strong class="num-fa">${fmtMoneyUnit(fin.liabilities)}</strong></div>
+        <div class="flex justify-between p-2 rounded-lg"><span>حقوق صاحبان سهام (با سود دوره)</span><strong class="num-fa">${fmtMoneyUnit(fin.totalEquity)}</strong></div>
+        <div class="flex justify-between p-2.5 rounded-lg bg-emerald-50 dark:bg-emerald-900/30 font-extrabold"><span>جمع بدهی‌ها و حقوق صاحبان سهام</span><strong class="num-fa">${fmtMoneyUnit(fin.liabilities + fin.totalEquity)}</strong></div>
+      `;
+
+      document.getElementById('stmt-cashflow').innerHTML = `
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60"><div class="text-slate-500">جریان نقد عملیاتی</div><div class="font-extrabold text-sm num-fa mt-1 text-emerald-600">${fmtMoneyUnit(fin.netProfit + 220000000)}</div></div>
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60"><div class="text-slate-500">جریان نقد سرمایه‌گذاری</div><div class="font-extrabold text-sm num-fa mt-1 text-amber-600">(${fmtMoneyUnit(180000000)})</div></div>
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60"><div class="text-slate-500">جریان نقد تأمین مالی</div><div class="font-extrabold text-sm num-fa mt-1 text-indigo-600">${fmtMoneyUnit(0)}</div></div>
+        <div class="p-3 rounded-xl bg-indigo-600 text-white"><div class="opacity-80">مانده نقد پایان دوره</div><div class="font-extrabold text-sm num-fa mt-1">${fmtMoneyUnit(fin.cash)}</div></div>
+      `;
+
+      // Smart Ratios
+      const currRatio = fin.currentLiabilities > 0 ? fin.currentAssets / fin.currentLiabilities : 2.5;
+      const quickRatio = fin.currentLiabilities > 0 ? (fin.currentAssets - fin.inventoryVal) / fin.currentLiabilities : 1.5;
+      const netMargin = fin.revenue > 0 ? (fin.netProfit / fin.revenue) * 100 : 0;
+      const roe = fin.totalEquity > 0 ? (fin.netProfit / fin.totalEquity) * 100 : 0;
+      const debtRatio = fin.assets > 0 ? (fin.liabilities / fin.assets) * 100 : 0;
+      const dso = fin.revenue > 0 ? Math.round((fin.ar / fin.revenue) * 270) : 0;
+
+      const ratios = [
+        { name: 'نسبت جاری (Current Ratio)', val: currRatio.toFixed(2), ok: currRatio >= 1.5, warn: currRatio >= 1.1, tip: currRatio >= 1.5 ? 'توانایی عالی در پوشش بدهی‌های کوتاه‌مدت' : 'نیاز به مدیریت نقدینگی جاری' },
+        { name: 'نسبت آنی (Quick Ratio)', val: quickRatio.toFixed(2), ok: quickRatio >= 1.0, warn: quickRatio >= 0.7, tip: quickRatio >= 1 ? 'پوشش سریع بدهی بدون نیاز به فروش انبار' : 'وابستگی بالا به موجودی کالا' },
+        { name: 'حاشیه سود خالص', val: netMargin.toFixed(1) + '٪', ok: netMargin >= 18, warn: netMargin >= 10, tip: netMargin >= 18 ? 'سودآوری بسیار قوی نسبت به صنعت' : 'بازنگری در قیمت‌گذاری و هزینه‌ها' },
+        { name: 'بازده حقوق صاحبان سهام (ROE)', val: roe.toFixed(1) + '٪', ok: roe >= 15, warn: roe >= 8, tip: 'نرخ بازدهی سرمایه سهامداران در دوره ۹ ماهه' },
+        { name: 'نسبت بدهی به دارایی', val: debtRatio.toFixed(1) + '٪', ok: debtRatio <= 50, warn: debtRatio <= 65, tip: debtRatio <= 50 ? 'اهرم مالی ایمن و کنترل‌شده' : 'ریسک اهرم مالی بالا' },
+        { name: 'دوره وصول مطالبات (DSO)', val: dso + ' روز', ok: dso <= 45, warn: dso <= 75, tip: dso <= 45 ? 'سرعت وصول مطالبات مطلوب است' : 'پیگیری مطالبات معوق ضروری است' }
+      ];
+
+      document.getElementById('ratios-grid').innerHTML = ratios.map(r => {
+        const st = r.ok ? ['سالم', 'bg-emerald-100 text-emerald-700'] : r.warn ? ['نیازمند توجه', 'bg-amber-100 text-amber-800'] : ['بحرانی', 'bg-rose-100 text-rose-700'];
+        return `
+          <div class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 space-y-1.5">
+            <div class="flex items-center justify-between"><span class="text-xs font-bold">${r.name}</span><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${st[1]}">${st[0]}</span></div>
+            <div class="text-xl font-extrabold num-fa text-indigo-600 dark:text-indigo-400">${r.val}</div>
+            <div class="text-[11px] text-slate-500">${r.tip}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== 7. COSTING & BOM ====================
+    function renderCosting() {
+      document.getElementById('bom-cards').innerHTML = state.boms.map(b => {
+        const base = b.mat + b.labor + b.overhead + b.pack;
+        const wasteCost = Math.round(b.mat * (b.wastePct / 100));
+        const unitCost = base + wasteCost;
+        const profit = b.sellPrice - unitCost;
+        const margin = ((profit / b.sellPrice) * 100).toFixed(1);
+        return `
+          <div class="app-card p-4 space-y-2.5 text-xs">
+            <div class="flex items-center justify-between">
+              <h4 class="font-extrabold text-sm">${b.name}</h4>
+              <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold">حاشیه سود: ${margin}٪</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-slate-600 dark:text-slate-300">
+              <div>مواد اولیه: <b class="num-fa">${fmtMoney(b.mat)}</b></div>
+              <div>دستمزد مستقیم: <b class="num-fa">${fmtMoney(b.labor)}</b></div>
+              <div>سربار تولید: <b class="num-fa">${fmtMoney(b.overhead)}</b></div>
+              <div>بسته‌بندی: <b class="num-fa">${fmtMoney(b.pack)}</b></div>
+              <div>ضایعات (${b.wastePct}٪): <b class="num-fa text-rose-600">${fmtMoney(wasteCost)}</b></div>
+              <div>قیمت فروش: <b class="num-fa text-indigo-600">${fmtMoney(b.sellPrice)}</b></div>
+            </div>
+            <div class="pt-2 border-t border-slate-200 dark:border-slate-800 flex justify-between font-extrabold">
+              <span>بهای تمام‌شده هر واحد: <span class="num-fa">${fmtMoneyUnit(unitCost)}</span></span>
+              <span class="text-emerald-600">سود واحد: <span class="num-fa">${fmtMoneyUnit(profit)}</span></span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openAddBomModal() { openModal('bom-modal'); }
+    function saveNewBom() {
+      const name = document.getElementById('bom-name').value.trim();
+      const mat = Number(document.getElementById('bom-mat').value || 0);
+      const labor = Number(document.getElementById('bom-labor').value || 0);
+      const overhead = Number(document.getElementById('bom-overhead').value || 0);
+      const pack = Number(document.getElementById('bom-pack').value || 0);
+      const wastePct = Number(document.getElementById('bom-waste').value || 0);
+      const sellPrice = Number(document.getElementById('bom-price').value || 0);
+      if (!name || sellPrice <= 0) return showToast('نام محصول و قیمت فروش الزامی است.', 'error');
+      state.boms.push({ id: 'BOM-' + Date.now(), name, mat, labor, overhead, pack, wastePct, sellPrice });
+      logAudit('بهای تمام‌شده', `تعریف فرمول تولید: ${name}`);
+      saveState(); closeModal('bom-modal'); recalculateAndRender();
+      showToast('محصول جدید به لیست BOM اضافه شد.', 'success');
+    }
+
+    // ==================== 8. INVENTORY ====================
+    function renderInventory() {
+      document.getElementById('inv-method').value = state.invMethod;
+      document.getElementById('inv-items-tbody').innerHTML = state.inventory.map(i => `
+        <tr>
+          <td class="font-mono font-bold">${i.code}</td>
+          <td class="font-semibold">${i.name}</td>
+          <td>${i.unit}</td>
+          <td class="num-fa font-bold">${i.qty.toLocaleString('fa-IR')}</td>
+          <td class="num-fa">${fmtMoney(i.unitCost)}</td>
+          <td class="num-fa font-bold text-indigo-600">${fmtMoney(i.qty * i.unitCost)}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('inv-cardex-tbody').innerHTML = [...state.cardex].reverse().map(c => `
+        <tr>
+          <td class="num-fa">${c.date}</td>
+          <td><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${c.type.includes('ورود') ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">${c.type}</span></td>
+          <td>${c.item}</td>
+          <td class="num-fa">${c.qty}</td>
+          <td class="num-fa">${fmtMoney(c.cost)}</td>
+          <td class="num-fa font-bold">${fmtMoney(c.total)}</td>
+          <td class="num-fa">#${c.vid}</td>
+        </tr>
+      `).join('');
+    }
+
+    function openInvMoveModal(type) {
+      document.getElementById('inv-move-type').value = type;
+      document.getElementById('inv-modal-title').textContent = type === 'in' ? 'ثبت رسید ورود کالا به انبار' : 'ثبت حواله خروج کالا از انبار';
+      document.getElementById('inv-move-item').innerHTML = state.inventory.map((i, idx) => `<option value="${idx}">${i.name} (موجودی: ${i.qty})</option>`).join('');
+      document.getElementById('inv-move-cost').value = state.inventory[0]?.unitCost || 0;
+      openModal('inv-modal');
+    }
+
+    function saveInvMovement() {
+      const type = document.getElementById('inv-move-type').value;
+      const idx = Number(document.getElementById('inv-move-item').value);
+      const qty = Number(document.getElementById('inv-move-qty').value);
+      const cost = Number(document.getElementById('inv-move-cost').value);
+      const item = state.inventory[idx];
+      if (!item || qty <= 0 || cost <= 0) return showToast('اطلاعات گردش انبار نامعتبر است.', 'error');
+      if (type === 'out' && item.qty < qty) return showToast('موجودی انبار کافی نیست!', 'error');
+
+      const total = qty * cost;
+      if (type === 'in') {
+        item.unitCost = Math.round(((item.qty * item.unitCost) + total) / (item.qty + qty));
+        item.qty += qty;
+      } else {
+        item.qty -= qty;
+      }
+      const v = postVoucher('1405/09/25', `${type === 'in' ? 'رسید ورود' : 'حواله خروج'} انبار: ${item.name} (${qty} ${item.unit})`,
+        type === 'in'
+          ? [{ code: '1104', desc: 'ورود به انبار', dr: total, cr: 0 }, { code: '2101', desc: 'حساب پرداختنی خرید', dr: 0, cr: total }]
+          : [{ code: '5101', desc: 'بهای تمام‌شده خروج انبار', dr: total, cr: 0 }, { code: '1104', desc: 'کاهش موجودی انبار', dr: 0, cr: total }],
+        'انبارداری'
+      );
+      state.cardex.push({ date: '1405/09/25', type: type === 'in' ? 'رسید ورود' : 'حواله خروج', item: item.name, qty, cost, total, vid: v.id });
+      saveState(); closeModal('inv-modal'); recalculateAndRender();
+      showToast('گردش انبار ثبت و سند حسابداری صادر شد.', 'success');
+    }
+
+    // ==================== 9. SALES & COMMISSIONS ====================
+    function renderSales() {
+      document.getElementById('sale-product').innerHTML = state.boms.map((b, i) => `<option value="${i}">${b.name} (${fmtMoney(b.sellPrice)})</option>`).join('');
+      document.getElementById('sales-tbody').innerHTML = [...state.sales].reverse().map(s => `
+        <tr>
+          <td class="font-mono font-bold">${s.id}</td>
+          <td class="num-fa">${s.date}</td>
+          <td class="font-semibold">${s.customer}</td>
+          <td>${s.product} (×${s.qty})</td>
+          <td class="num-fa font-bold text-emerald-600">${fmtMoney(s.total)}</td>
+          <td>${s.rep}</td>
+          <td><button onclick="printInvoice('${s.id}')" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold">🖨️ چاپ</button></td>
+        </tr>
+      `).join('');
+
+      const reps = {};
+      state.sales.forEach(s => {
+        if (!reps[s.rep]) reps[s.rep] = { total: 0, comm: 0 };
+        reps[s.rep].total += s.total;
+        reps[s.rep].comm += Math.round(s.total * s.rate);
+      });
+      document.getElementById('commissions-tbody').innerHTML = Object.entries(reps).map(([name, d]) => `
+        <tr><td class="font-bold">${name}</td><td class="num-fa">${fmtMoney(d.total)}</td><td class="num-fa font-bold text-indigo-600">${fmtMoney(d.comm)}</td></tr>
+      `).join('');
+    }
+
+    function createSalesInvoice() {
+      const customer = document.getElementById('sale-customer').value.trim();
+      const b = state.boms[Number(document.getElementById('sale-product').value)];
+      const qty = Number(document.getElementById('sale-qty').value);
+      const rep = document.getElementById('sale-rep').value;
+      if (!customer || !b || qty <= 0) return showToast('لطفاً نام مشتری و تعداد را وارد کنید.', 'error');
+      const total = b.sellPrice * qty;
+      const unitCost = b.mat + b.labor + b.overhead + b.pack + Math.round(b.mat * b.wastePct / 100);
+      const cogs = unitCost * qty;
+      const id = 'INV-' + (501 + state.sales.length);
+      state.sales.push({ id, date: '1405/09/25', customer, product: b.name, qty, total, rep, rate: rep.includes('رضا') ? 0.025 : 0.03 });
+      postVoucher('1405/09/25', `فاکتور فروش ${id} به ${customer}`, [
+        { code: '1102', desc: `مطالبه از ${customer}`, dr: total, cr: 0 },
+        { code: '4101', desc: `فروش ${b.name}`, dr: 0, cr: total },
+        { code: '5101', desc: 'بهای تمام‌شده فروش', dr: cogs, cr: 0 },
+        { code: '1104', desc: 'خروج کالای فروش‌رفته', dr: 0, cr: cogs }
+      ], 'فروش');
+      document.getElementById('sale-customer').value = '';
+      showToast(`فاکتور ${id} ثبت و سند فروش صادر شد.`, 'success');
+    }
+
+    // ==================== 10. CHECKS & AR AGING ====================
+    function renderChecks(fin) {
+      document.getElementById('checks-tbody').innerHTML = state.checks.map(c => `
+        <tr>
+          <td><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${c.type === 'دریافتی' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${c.type}</span></td>
+          <td class="font-mono text-xs">${c.sayad}</td>
+          <td class="font-semibold">${c.party}</td>
+          <td class="num-fa">${c.due}</td>
+          <td class="num-fa font-bold">${fmtMoney(c.amount)}</td>
+          <td><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${c.status === 'در جریان' ? 'bg-amber-100 text-amber-800' : 'bg-slate-200 text-slate-700'}">${c.status}</span></td>
+          <td>
+            ${c.status === 'در جریان' ? `<button onclick="clearCheck('${c.id}')" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-[11px] font-bold">${c.type === 'دریافتی' ? 'وصول چک' : 'پاس کردن چک'}</button>` : '<span class="text-xs text-emerald-600 font-bold">انجام شد ✓</span>'}
+          </td>
+        </tr>
+      `).join('');
+
+      const ar = Math.max(0, fin.ar);
+      const buckets = [
+        { label: '۰ تا ۳۰ روز (جاری)', count: 6, val: Math.round(ar * 0.52) },
+        { label: '۳۱ تا ۶۰ روز', count: 3, val: Math.round(ar * 0.25) },
+        { label: '۶۱ تا ۹۰ روز (هشدار)', count: 2, val: Math.round(ar * 0.14) },
+        { label: 'بالای ۹۰ روز (معوق)', count: 1, val: ar - Math.round(ar * 0.91) }
+      ];
+      document.getElementById('aging-tbody').innerHTML = buckets.map(b => `
+        <tr><td class="font-semibold">${b.label}</td><td class="num-fa">${b.count}</td><td class="num-fa font-bold">${fmtMoney(b.val)}</td><td class="num-fa">${ar > 0 ? ((b.val / ar) * 100).toFixed(0) : 0}٪</td></tr>
+      `).join('');
+
+      renderChart('chart-aging', 'bar', {
+        labels: buckets.map(b => b.label),
+        datasets: [{ label: 'مبلغ مطالبات', data: buckets.map(b => b.val), backgroundColor: ['#10B981','#3B82F6','#F59E0B','#EF4444'], borderRadius: 8 }]
+      });
+    }
+
+    function clearCheck(id) {
+      const c = state.checks.find(x => x.id === id && x.status === 'در جریان');
+      if (!c) return;
+      c.status = c.type === 'دریافتی' ? 'وصول شد' : 'پاس شد';
+      postVoucher('1405/09/25', `${c.status} چک صیادی ${c.party}`,
+        c.type === 'دریافتی'
+          ? [{ code: '1101', desc: 'واریز چک به بانک', dr: c.amount, cr: 0 }, { code: '1103', desc: 'تسویه اسناد دریافتنی', dr: 0, cr: c.amount }]
+          : [{ code: '2102', desc: 'تسویه اسناد پرداختنی', dr: c.amount, cr: 0 }, { code: '1101', desc: 'برداشت از بانک', dr: 0, cr: c.amount }],
+        'کارتابل چک'
+      );
+      showToast(`چک ${c.party} با موفقیت ${c.status} و سند ثبت شد.`, 'success');
+    }
+
+    // ==================== 11. WHAT-IF SIMULATOR ====================
+    function resetWhatIf() {
+      ['wi-mat','wi-price','wi-vol','wi-fix'].forEach(id => document.getElementById(id).value = 0);
+      renderWhatIf();
+    }
+
+    function renderWhatIf() {
+      const fin = computeFinancials();
+      const dMat = Number(document.getElementById('wi-mat').value);
+      const dPrice = Number(document.getElementById('wi-price').value);
+      const dVol = Number(document.getElementById('wi-vol').value);
+      const dFix = Number(document.getElementById('wi-fix').value);
+
+      document.getElementById('wi-mat-val').textContent = (dMat > 0 ? '+' : '') + dMat + '%';
+      document.getElementById('wi-price-val').textContent = (dPrice > 0 ? '+' : '') + dPrice + '%';
+      document.getElementById('wi-vol-val').textContent = (dVol > 0 ? '+' : '') + dVol + '%';
+      document.getElementById('wi-fix-val').textContent = (dFix > 0 ? '+' : '') + dFix + '%';
+
+      const simRev = Math.round(fin.revenue * (1 + dPrice / 100) * (1 + dVol / 100));
+      const simVar = Math.round(fin.cogs * (1 + dMat / 100) * (1 + dVol / 100));
+      const simFix = Math.round(fin.expenses * (1 + dFix / 100));
+      const simProfit = simRev - simVar - simFix;
+      const cmRatio = simRev > 0 ? (simRev - simVar) / simRev : 0.4;
+      const breakEven = cmRatio > 0 ? Math.round(simFix / cmRatio) : 0;
+
+      document.getElementById('whatif-kpis').innerHTML = `
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-xs"><div class="text-slate-500">سود خالص فعلی</div><div class="font-extrabold text-sm num-fa mt-1">${fmtMoneyUnit(fin.netProfit)}</div></div>
+        <div class="p-3 rounded-xl bg-indigo-50 dark:bg-indigo-900/30 text-xs"><div class="text-indigo-700 dark:text-indigo-300">سود خالص در سناریو</div><div class="font-extrabold text-sm num-fa mt-1 ${simProfit >= fin.netProfit ? 'text-emerald-600' : 'text-rose-600'}">${fmtMoneyUnit(simProfit)}</div></div>
+        <div class="p-3 rounded-xl bg-amber-50 dark:bg-amber-900/30 text-xs"><div class="text-amber-800 dark:text-amber-300">نقطه سر به سر فروش</div><div class="font-extrabold text-sm num-fa mt-1">${fmtMoneyUnit(breakEven)}</div></div>
+      `;
+
+      renderChart('chart-whatif', 'bar', {
+        labels: ['درآمد', 'هزینه متغیر (بهای تمام‌شده)', 'هزینه ثابت', 'سود خالص'],
+        datasets: [
+          { label: 'وضعیت فعلی', data: [fin.revenue, fin.cogs, fin.expenses, fin.netProfit], backgroundColor: '#94A3B8', borderRadius: 6 },
+          { label: 'سناریوی شبیه‌سازی‌شده', data: [simRev, simVar, simFix, simProfit], backgroundColor: '#4F46E5', borderRadius: 6 }
+        ]
+      });
+    }
+
+    // ==================== 12. YEAR-END CLOSING, AUDIT & SETTINGS ====================
+    function renderClosing(fin) {
+      document.getElementById('closing-preview').innerHTML = `
+        <div class="flex justify-between"><span>مانده کل درآمدها (بسته می‌شود):</span><strong class="num-fa">${fmtMoneyUnit(fin.revenue)}</strong></div>
+        <div class="flex justify-between"><span>مانده کل بهای تمام‌شده و هزینه‌ها (بسته می‌شود):</span><strong class="num-fa">${fmtMoneyUnit(fin.cogs + fin.expenses)}</strong></div>
+        <div class="flex justify-between pt-1.5 border-t border-slate-200 dark:border-slate-700 font-bold text-emerald-600"><span>انتقال خالص به سود انباشته (۳۱۰۲):</span><strong class="num-fa">${fmtMoneyUnit(fin.netProfit)}</strong></div>
+      `;
+      document.getElementById('set-company-name').value = state.company.name;
+      document.getElementById('set-company-id').value = state.company.nationalId;
+      document.getElementById('audit-tbody').innerHTML = state.auditLog.map(l => `
+        <tr><td class="num-fa text-xs">${l.time}</td><td class="font-bold">${l.role}</td><td><span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[10px]">${l.module}</span></td><td>${l.action}</td></tr>
+      `).join('');
+    }
+
+    function executeYearEndClosing() {
+      const fin = computeFinancials();
+      if (fin.revenue === 0 && fin.cogs === 0 && fin.expenses === 0) {
+        return showToast('حساب‌های موقت قبلاً بسته شده‌اند.', 'info');
+      }
+      const lines = [];
+      Object.values(fin.acc).forEach(a => {
+        if (a.type === 'revenue' && a.balance !== 0) lines.push({ code: a.code, desc: 'بستن حساب درآمد', dr: a.balance, cr: 0 });
+        if ((a.type === 'cogs' || a.type === 'expense') && a.balance !== 0) lines.push({ code: a.code, desc: 'بستن حساب هزینه', dr: 0, cr: a.balance });
+      });
+      if (fin.netProfit >= 0) lines.push({ code: '3102', desc: 'انتقال سود خالص دوره به سود انباشته', dr: 0, cr: fin.netProfit });
+      else lines.push({ code: '3102', desc: 'انتقال زیان دوره به سود انباشته', dr: -fin.netProfit, cr: 0 });
+
+      postVoucher('1405/12/29', 'سند بستن حساب‌های موقت پایان سال مالی ۱۴۰۵', lines, 'بستن حساب‌ها');
+      showToast('حساب‌های موقت بسته شد و سود خالص به سود انباشته منتقل گردید.', 'success');
+    }
+
+    function saveCompanySettings() {
+      state.company.name = document.getElementById('set-company-name').value.trim() || state.company.name;
+      state.company.nationalId = document.getElementById('set-company-id').value.trim() || state.company.nationalId;
+      document.getElementById('sidebar-company-name').textContent = state.company.name;
+      logAudit('تنظیمات', 'به‌روزرسانی مشخصات رسمی شرکت');
+      saveState();
+      showToast('مشخصات شرکت ذخیره شد.', 'success');
+    }
+
+    // ==================== BACKUP, CSV & OFFICIAL PRINT ====================
+    function downloadFile(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function downloadBackupJson() {
+      downloadFile(JSON.stringify(state, null, 2), 'taraz360-backup.json', 'application/json');
+      showToast('فایل بکاپ JSON دانلود شد.', 'success');
+    }
+
+    function restoreBackupJson(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          state = JSON.parse(reader.result);
+          saveState(); recalculateAndRender();
+          showToast('بازیابی بکاپ با موفقیت انجام شد.', 'success');
+        } catch { showToast('فایل JSON معتبر نیست.', 'error'); }
+      };
+      reader.readAsText(file);
+    }
+
+    function exportJournalCsv() {
+      let csv = '\uFEFFشماره سند,تاریخ,شرح سند,کد حساب,بدهکار,بستانکار\n';
+      state.vouchers.forEach(v => v.lines.forEach(l => {
+        csv += `${v.id},${v.date},"${v.desc}",${l.code},${l.dr},${l.cr}\n`;
+      }));
+      downloadFile(csv, 'taraz360-journal.csv', 'text/csv;charset=utf-8;');
+    }
+
+    function exportTrialBalanceCsv() {
+      const fin = computeFinancials();
+      let csv = '\uFEFFکد حساب,عنوان حساب,گردش بدهکار,گردش بستانکار,مانده\n';
+      Object.values(fin.acc).forEach(a => { csv += `${a.code},"${a.name}",${a.sumDr},${a.sumCr},${a.balance}\n`; });
+      downloadFile(csv, 'taraz360-trial-balance.csv', 'text/csv;charset=utf-8;');
+    }
+
+    function importVouchersCsv(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const rows = reader.result.split(/\r?\n/).slice(1).filter(Boolean);
+        let count = 0;
+        rows.forEach(r => {
+          const cols = r.split(',');
+          if (cols.length >= 4) {
+            const amt = Number(cols[3]);
+            if (amt > 0) {
+              postVoucher(cols[0] || '1405/09/25', cols[1] || 'سند ایمپورت CSV', [
+                { code: cols[2] || '6102', desc: cols[1] || 'ایمپورت', dr: amt, cr: 0 },
+                { code: '1101', desc: 'پرداخت بانکی', dr: 0, cr: amt }
+              ], 'ایمپورت CSV');
+              count++;
+            }
+          }
+        });
+        showToast(`${count} سند از فایل CSV ایمپورت شد.`, 'info');
+      };
+      reader.readAsText(file);
+    }
+
+    function resetDemoData() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = createInitialState();
+      saveState();
+      recalculateAndRender();
+      showToast('داده‌های نمونه اولیه با موفقیت بازنشانی شدند.', 'info');
+    }
+
+    function openPrintView(title, bodyHtml) {
+      document.getElementById('print-content').innerHTML = `
+        <div class="border-b-2 border-slate-800 pb-3 mb-4 flex justify-between items-center">
+          <div>
+            <h2 class="text-lg font-extrabold">${state.company.name}</h2>
+            <div class="text-xs text-slate-500">شناسه ملی: ${state.company.nationalId}</div>
+          </div>
+          <div class="text-left text-xs">
+            <div class="font-bold text-sm">${title}</div>
+            <div>تاریخ چاپ: 1405/09/25</div>
+          </div>
+        </div>
+        ${bodyHtml}
+      `;
+      openModal('print-modal');
+    }
+
+    function triggerOfficialPrint() {
+      document.body.classList.add('printing-modal');
+      window.print();
+      setTimeout(() => document.body.classList.remove('printing-modal'), 500);
+    }
+
+    function printVoucher(id) {
+      const v = state.vouchers.find(x => x.id === id);
+      if (!v) return;
+      const rows = v.lines.map(l => `<tr><td class="border p-2">${l.code}</td><td class="border p-2">${l.desc}</td><td class="border p-2 num-fa">${fmtMoney(l.dr)}</td><td class="border p-2 num-fa">${fmtMoney(l.cr)}</td></tr>`).join('');
+      openPrintView(`سند حسابداری شماره #${v.id}`, `<p class="text-xs mb-3"><b>شرح:</b> ${v.desc} | <b>تاریخ:</b> ${v.date}</p><table class="w-full text-xs border-collapse"><thead><tr class="bg-slate-100"><th class="border p-2">کد</th><th class="border p-2">شرح</th><th class="border p-2">بدهکار</th><th class="border p-2">بستانکار</th></tr></thead><tbody>${rows}</tbody></table>`);
+    }
+
+    function printInvoice(id) {
+      const s = state.sales.find(x => x.id === id);
+      if (!s) return;
+      openPrintView(`فاکتور فروش رسمی ${s.id}`, `<div class="text-xs space-y-2"><p><b>خریدار:</b> ${s.customer} | <b>تاریخ:</b> ${s.date}</p><table class="w-full border-collapse"><thead><tr class="bg-slate-100"><th class="border p-2">شرح کالا</th><th class="border p-2">تعداد</th><th class="border p-2">مبلغ کل</th></tr></thead><tbody><tr><td class="border p-2">${s.product}</td><td class="border p-2 num-fa">${s.qty}</td><td class="border p-2 num-fa font-bold">${fmtMoneyUnit(s.total)}</td></tr></tbody></table></div>`);
+    }
+
+    function printBalanceSheet() {
+      openPrintView('ترازنامه رسمی (صورت وضعیت مالی)', document.getElementById('stmt-balance').innerHTML);
+    }
+
+    function printPaymentPlan() {
+      const fin = computeFinancials();
+      const { scored } = scoreObligations(fin);
+      const rows = scored.map((o, i) => `<tr><td class="border p-2">${i + 1}</td><td class="border p-2">${o.title} (${o.vendor})</td><td class="border p-2 num-fa">${fmtMoneyUnit(o.amount)}</td><td class="border p-2">${o.totalScore}/100 (${o.recommended ? 'پرداخت امروز' : 'قابل تعویق'})</td></tr>`).join('');
+      openPrintView('برنامه اولویت‌بندی پرداخت‌های هوشمند (AI CFO)', `<table class="w-full text-xs border-collapse"><thead><tr class="bg-slate-100"><th class="border p-2">رتبه</th><th class="border p-2">شرح تعهد</th><th class="border p-2">مبلغ</th><th class="border p-2">تصمیم هوشمند</th></tr></thead><tbody>${rows}</tbody></table>`);
+    }
+
+    // ==================== NAVIGATION, RBAC, THEME & CURRENCY ====================
+    function switchView(viewId) {
+      document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+      const target = document.getElementById('view-' + viewId);
+      if (target) target.classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === viewId));
+      document.getElementById('page-title').textContent = VIEW_TITLES[viewId] || 'تراز ۳۶۰';
+      toggleSidebar(false);
+      if (viewId === 'whatif') renderWhatIf();
+      if (viewId === 'checks') renderChecks(computeFinancials());
+    }
+
+    function toggleSidebar(open) {
+      const sb = document.getElementById('sidebar');
+      const ov = document.getElementById('mobile-overlay');
+      if (open) { sb.classList.remove('translate-x-full'); ov.classList.remove('hidden'); }
+      else { sb.classList.add('translate-x-full'); ov.classList.add('hidden'); }
+    }
+
+    function changeRole(role) {
+      state.role = role;
+      document.getElementById('sidebar-role-badge').textContent = ROLE_LABELS[role];
+      document.querySelectorAll('#sidebar-nav .nav-btn').forEach(btn => {
+        const allowed = (btn.dataset.roles || '').split(',').includes(role);
+        btn.style.display = allowed ? 'flex' : 'none';
+      });
+      switchView('dashboard');
+      logAudit('دسترسی (RBAC)', `تغییر نقش فعال به ${ROLE_LABELS[role]}`);
+      saveState();
+      showToast(`سطح دسترسی به «${ROLE_LABELS[role]}» تغییر یافت.`, 'info');
+    }
+
+    function toggleCurrency() {
+      state.currency = state.currency === 'toman' ? 'rial' : 'toman';
+      document.getElementById('currency-btn').textContent = state.currency === 'toman' ? 'واحد: تومان' : 'واحد: ریال';
+      document.querySelectorAll('.unit-label').forEach(el => el.textContent = state.currency === 'toman' ? 'تومان' : 'ریال');
+      saveState();
+      recalculateAndRender();
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.classList.toggle('dark', state.theme === 'dark');
+      document.getElementById('theme-btn').textContent = state.theme === 'dark' ? '☀️' : '🌙';
+      saveState();
+      recalculateAndRender();
+    }
+
+    function openAlertsModal() { openModal('alerts-modal'); }
+
+    // ==================== MASTER RECALCULATE & RENDER ====================
+    function recalculateAndRender() {
+      const fin = computeFinancials();
+      const pill = document.getElementById('engine-balance-pill');
+      pill.textContent = fin.isBalanced ? 'تراز ✓' : 'خطای توازن!';
+      pill.className = `px-2 py-0.5 rounded-full font-bold ${fin.isBalanced ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}`;
+      document.getElementById('sidebar-company-name').textContent = state.company.name;
+
+      renderDashboard(fin);
+      renderAiCfo();
+      renderCoding();
+      renderJournal();
+      renderLedger();
+      renderStatements(fin);
+      renderCosting();
+      renderInventory();
+      renderSales();
+      renderChecks(fin);
+      renderWhatIf();
+      renderClosing(fin);
+    }
+
+    window.onload = function () {
+      loadState();
+      document.documentElement.classList.toggle('dark', state.theme === 'dark');
+      document.getElementById('theme-btn').textContent = state.theme === 'dark' ? '☀️' : '🌙';
+      document.getElementById('currency-btn').textContent = state.currency === 'toman' ? 'واحد: تومان' : 'واحد: ریال';
+      document.getElementById('role-select').value = state.role;
+      changeRole(state.role);
+      recalculateAndRender();
+    };
+  </script>
+</body>
+</html>
